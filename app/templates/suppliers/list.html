@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Suppliers{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Suppliers</h1><p class="muted">{{ rows|length }} suppliers</p></div>
+<div class="actions"><a class="btn primary" href="/suppliers/new">Add supplier</a></div></div>
+{% if rows %}
+<div class="tbl-wrap"><table class="tbl click">
+<thead><tr><th>Supplier</th><th>Contact</th><th class="r">Lead time</th><th class="r">Products</th><th class="r">Low / out</th><th class="r">Stock value</th></tr></thead><tbody>
+{% for s in rows %}{% set st = stats[s.id] %}
+<tr onclick="location.href='/suppliers/{{ s.id }}'">
+  <td><a href="/suppliers/{{ s.id }}">{{ s.name }}</a></td>
+  <td class="muted">{{ s.contact_name or '' }}{% if s.email %}<div class="tiny">{{ s.email }}</div>{% endif %}</td>
+  <td class="r">{{ s.lead_time_days }} days</td><td class="r">{{ st.products }}</td>
+  <td class="r {{ 'neg' if st.low }}">{{ st.low }}</td><td class="r">{{ st.value|euro }}</td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% else %}
+<div class="empty"><p>No suppliers yet.</p><a class="btn primary" href="/suppliers/new">Add your first supplier</a></div>
+{% endif %}
+{% endblock %}

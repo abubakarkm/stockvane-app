@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Import products{% endblock %}
+{% block content %}
+<p class="crumb"><a href="/products">← Products</a></p>
+<div class="head"><div><h1>Import products</h1><p class="muted">Upload a CSV or Excel file, for example a product export from your till or a supplier price list.</p></div></div>
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+<form method="post" action="/products/import" enctype="multipart/form-data" class="panel form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>File (.csv or .xlsx)<input type="file" name="file" accept=".csv,.xlsx,.xlsm,text/csv" required></label>
+  <label class="check"><input type="checkbox" name="update_stock" value="1" checked> Use the stock quantities in the file</label>
+  <div class="actions"><button class="btn primary">Import</button><a class="btn ghost" href="/products/import/template.csv">Download template</a></div>
+</form>
+<div class="panel">
+  <h2>How it works</h2>
+  <ul class="list">
+    <li>Columns are recognised by common names: <b>Name / Product / Description</b>, <b>Barcode / EAN</b>, <b>SKU / Code</b>, <b>Category</b>, <b>Supplier</b>, <b>Cost</b>, <b>Price</b>, <b>Stock / Qty</b>, <b>Min</b>, <b>Target</b>.</li>
+    <li>Products that already exist (same barcode, SKU or name) are updated, and new ones are added.</li>
+    <li>New supplier names are created for you.</li>
+    <li>Stock changes from an import are recorded in the stock history.</li>
+  </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "auth/_layout.html" %}
+{% block title %}Set up your shop{% endblock %}
+{% block card %}
+<h1>Set up your shop</h1>
+<form method="post" action="/setup" class="stack">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Shop or business name<input name="shop_name" required maxlength="120" autofocus></label>
+  <button class="btn primary wide">Continue</button>
+</form>
+{% endblock %}

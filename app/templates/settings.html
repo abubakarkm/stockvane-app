@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="head"><h1>Settings</h1></div>
+<form method="post" action="/settings" class="panel form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Shop name<input name="shop_name" value="{{ user.shop.name }}" required maxlength="120"></label>
+  <label>Your name<input name="name" value="{{ user.name }}" maxlength="120"></label>
+  <label>Email<input value="{{ user.email }}" disabled></label>
+  <div class="actions"><button class="btn primary">Save</button></div>
+</form>
+<div class="panel">
+  <h2>Install Stockvane</h2>
+  <p class="muted">On a computer, open Stockvane in Chrome or Edge and click the install icon in the address bar. On a phone, use the browser menu and choose <b>Add to Home screen</b>.</p>
+</div>
+{% endblock %}

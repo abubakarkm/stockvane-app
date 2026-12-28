@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Dashboard</h1><p class="muted">{{ user.shop.name }} · live stock position</p></div>
+  <div class="actions"><a class="btn" href="/stock/count">Count stock</a><a class="btn primary" href="/products/new">Add product</a></div>
+</div>
+{% if empty %}
+<div class="panel welcome">
+  <h2>Let's get your stock in</h2>
+  <p>Add your products to start tracking stock. Pick whichever is easiest:</p>
+  <div class="choices">
+    <a class="choice" href="/products/import"><b>Import a spreadsheet</b><span>Upload a CSV or Excel export from your till or supplier.</span></a>
+    <a class="choice" href="/products/new"><b>Add products one by one</b><span>Type them in or scan barcodes.</span></a>
+    <form method="post" action="/products/sample" class="choice">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button><b>Try with sample data</b><span>Load 139 example vape products and 4 fictional suppliers.</span></button>
+    </form>
+  </div>
+</div>
+{% else %}
+<div class="cards">
+  <a class="card" href="/products"><span class="lbl">Products</span><span class="val">{{ s.products|num }}</span><span class="sub">{{ s.units|num }} units on shelf</span></a>
+  <a class="card red" href="/products?status=out"><span class="lbl">Out of stock</span><span class="val">{{ s.out }}</span><span class="sub">Nothing on the shelf</span></a>
+  <a class="card amber" href="/products?status=low"><span class="lbl">Low stock</span><span class="val">{{ s.low }}</span><span class="sub">Below reorder point</span></a>
+  <a class="card" href="/products?status=over"><span class="lbl">Overstock</span><span class="val">{{ s.over }}</span><span class="sub">Well above target</span></a>
+  <div class="card"><span class="lbl">Stock value</span><span class="val">{{ s.value|euro }}</span><span class="sub">At cost price</span></div>
+</div>
+{% if s.to_order %}<div class="banner">🧾 <b>{{ s.to_order|num }} units</b> needed to bring low and out-of-stock products back to target. Purchase orders arrive in the next update.</div>{% endif %}
+<div class="grid2">
+  <section class="panel">
+    <div class="panel-head"><h2>Out of stock</h2><a href="/products?status=out">See all</a></div>
+    {% if out %}<table class="tbl"><thead><tr><th>Product</th><th>Supplier</th><th class="r">Order</th></tr></thead><tbody>
+    {% for p in out %}<tr><td><a href="/products/{{ p.id }}">{{ p.name }}</a></td><td class="muted">{{ p.supplier.name if p.supplier else '—' }}</td><td class="r">{{ p.order_qty }}</td></tr>{% endfor %}
+    </tbody></table>{% else %}<p class="muted">Nothing out of stock. 👍</p>{% endif %}
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Running low</h2><a href="/products?status=low">See all</a></div>
+    {% if low %}<table class="tbl"><thead><tr><th>Product</th><th class="r">Stock</th><th class="r">Min</th><th class="r">Order</th></tr></thead><tbody>
+    {% for p in low %}<tr><td><a href="/products/{{ p.id }}">{{ p.name }}</a></td><td class="r">{{ p.stock }}</td><td class="r muted">{{ p.min_stock }}</td><td class="r">{{ p.order_qty }}</td></tr>{% endfor %}
+    </tbody></table>{% else %}<p class="muted">Everything is above its reorder point.</p>{% endif %}
+  </section>
+</div>
+<section class="panel">
+  <div class="panel-head"><h2>Recent stock activity</h2><a href="/stock/history">Full history</a></div>
+  {% if recent %}<table class="tbl"><thead><tr><th>When</th><th>Product</th><th>Type</th><th class="r">Change</th></tr></thead><tbody>
+  {% for m in recent %}<tr><td class="muted nowrap">{{ m.created_at.strftime('%d %b, %H:%M') }}</td><td>{{ m.product.name }}</td><td>{{ m.type_label }}</td><td class="r {{ 'pos' if m.qty_change > 0 else 'neg' }}">{{ '%+d'|format(m.qty_change) }}</td></tr>{% endfor %}
+  </tbody></table>{% else %}<p class="muted">No stock movements yet.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

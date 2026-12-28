@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, pills %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Products</h1><p class="muted">{{ rows|length }} shown</p></div>
+  <div class="actions"><a class="btn" href="/products/import">Import</a><a class="btn" href="/products/export.csv">Export</a><a class="btn primary" href="/products/new">Add product</a></div>
+</div>
+<form class="search" method="get" action="/products">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search by name, SKU or scan a barcode" autofocus data-scan>
+  {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <button class="btn">Search</button>
+</form>
+{{ pills('/products', category, categories, 'category', ('status=' ~ status) if status else '') }}
+<div class="pills small">
+  {% set base = '/products?' ~ (('category=' ~ category|urlencode ~ '&') if category else '') %}
+  <a href="{{ base }}" class="{{ 'on' if not status }}">Any status</a>
+  <a href="{{ base }}status=out" class="{{ 'on' if status=='out' }}">Out of stock</a>
+  <a href="{{ base }}status=low" class="{{ 'on' if status=='low' }}">Low</a>
+  <a href="{{ base }}status=over" class="{{ 'on' if status=='over' }}">Overstock</a>
+  <a href="{{ base }}status=ok" class="{{ 'on' if status=='ok' }}">OK</a>
+</div>
+{% if rows %}
+<div class="tbl-wrap"><table class="tbl click">
+<thead><tr><th>Product</th><th>Category</th><th>Supplier</th><th class="r">Stock</th><th class="r">Min</th><th class="r">Target</th><th class="r">Price</th><th>Status</th></tr></thead>
+<tbody>
+{% for p in rows %}
+<tr onclick="location.href='/products/{{ p.id }}'">
+  <td><a href="/products/{{ p.id }}">{{ p.name }}</a>{% if p.barcode %}<div class="tiny muted">{{ p.barcode }}</div>{% endif %}</td>
+  <td>{{ p.category }}</td><td class="muted">{{ p.supplier.name if p.supplier else '—' }}</td>
+  <td class="r b">{{ p.stock }}</td><td class="r muted">{{ p.min_stock }}</td><td class="r muted">{{ p.target_stock }}</td>
+  <td class="r">{{ p.sell_price|euro }}</td><td>{{ badge(p.status) }}</td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}
+<div class="empty"><p>No products match.</p>{% if not q and not category and not status %}<a class="btn primary" href="/products/new">Add your first product</a>{% endif %}</div>
+{% endif %}
+{% endblock %}

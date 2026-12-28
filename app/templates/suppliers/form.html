@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit supplier' if s and s.id else 'Add supplier' }}{% endblock %}
+{% block content %}
+<div class="head"><h1>{{ 'Edit ' ~ s.name if s and s.id else 'Add supplier' }}</h1></div>
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+<form method="post" class="panel form" action="{{ '/suppliers/' ~ s.id ~ '/edit' if s and s.id else '/suppliers/new' }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="row"><label class="grow">Supplier name<input name="name" value="{{ s.name if s else '' }}" required maxlength="120" autofocus></label></div>
+  <div class="row">
+    <label>Contact person<input name="contact_name" value="{{ s.contact_name if s else '' }}" maxlength="120"></label>
+    <label>Order email<input type="email" name="email" value="{{ s.email if s else '' }}" maxlength="255"></label>
+  </div>
+  <div class="row">
+    <label>Phone<input name="phone" value="{{ s.phone if s else '' }}" maxlength="50" inputmode="tel"></label>
+    <label>Lead time (days)<input type="number" name="lead_time_days" min="0" value="{{ s.lead_time_days if s else 7 }}"><small>Usual days from order to delivery.</small></label>
+  </div>
+  <label>Notes<textarea name="notes" rows="3" maxlength="2000" placeholder="Order days, minimum order, account number…">{{ s.notes if s else '' }}</textarea></label>
+  <div class="actions"><button class="btn primary">Save</button><a class="btn ghost" href="{{ '/suppliers/' ~ s.id if s and s.id else '/suppliers' }}">Cancel</a></div>
+</form>
+{% endblock %}

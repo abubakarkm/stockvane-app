@@ -1,0 +1,55 @@
+# Stockvane
+
+Stock control and reordering for independent shops. Stockvane is a web app that can be installed on a computer or phone like a normal app.
+
+**Version 0.1 (Round 1):** accounts and logins, products, suppliers, stock counts with barcode scanning, stock adjustments and a full stock history.
+
+> The original portfolio demo with simulated data and AI forecasting lives at [stockvane.streamlit.app](https://stockvane.streamlit.app) ([repo](https://github.com/abubakarkm/stockvane-inventory-system)). This repository is the production version that real shops can use.
+
+## Features
+
+| Area | What it does |
+|---|---|
+| Accounts | Sign up, log in, password reset by email (Supabase Auth). Each shop sees only its own data. |
+| Dashboard | Out of stock, low stock, overstock and stock value at a glance, plus recent stock activity |
+| Products | Add, edit and remove products with barcode, SKU, category, supplier, cost and price, reorder point and target stock |
+| Import / export | Upload a CSV or Excel export from a till or supplier; columns are recognised automatically |
+| Stock count | Type shelf counts or scan items with a USB barcode scanner; differences are shown live |
+| Adjustments | Goods in, damaged, expired, returned to supplier, customer returns and sales, each recorded with a reason |
+| Stock history | Every stock change, with who made it, when and why |
+| Suppliers | Contacts, lead times, linked products and how many are running low |
+| Installable | Works in any browser and can be installed to the desktop or home screen |
+
+## Coming next
+
+- Purchase orders and supplier order emails
+- Goods in against purchase orders (Excel/CSV, scanning, delivery-note photos)
+- AI demand forecasting and smart reorder targets
+- Live sales from Epos Now and SumUp
+
+## Tech stack
+
+Python · FastAPI · Jinja templates · SQLAlchemy · PostgreSQL (Supabase) · Supabase Auth · hosted on Render
+
+## Run it on your computer
+
+```bash
+pip install -r requirements-dev.txt
+uvicorn app.main:app --reload
+```
+
+Open http://127.0.0.1:8000. Without Supabase keys the app uses a local SQLite database and a local test login. Copy `.env.example` to `.env` to connect it to Supabase.
+
+Run the tests with `pytest`.
+
+## Deploy
+
+See [SETUP.md](SETUP.md) for step-by-step instructions to put Stockvane online with Supabase and Render.
+
+## Author
+
+**Muhammad Abu Bakar**, MSc Procurement and Supply Chain, Griffith College Dublin · [LinkedIn](https://www.linkedin.com/in/muhammad-abu-bakar-85954713b)
+
+## License
+
+MIT
