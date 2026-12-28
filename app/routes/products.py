@@ -1,5 +1,8 @@
 import csv
 import io
+import re
+from datetime import date
+from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import Response
@@ -27,8 +30,11 @@ def product_list(request: Request, q: str = "", category: str = "", status: str 
         if hit and hit.barcode == q.strip():
             return redirect(f"/products/{hit.id}")  # a scanned barcode jumps straight to the product
     rows = shop_products(db, user.shop_id, q=q, category=category, status=status)
+    filters = urlencode({k: v for k, v in (("q", q), ("category", category), ("status", status)) if v})
     return render(request, "products/list.html", user=user, nav="products", rows=rows, q=q,
-                  category=category, status=status, categories=categories(db, user.shop_id))
+                  category=category, status=status, categories=categories(db, user.shop_id),
+                  export_url="/products/export.csv" + ("?" + filters if filters else ""),
+                  filtered=bool(filters))
 
 
 @router.get("/new")
@@ -108,15 +114,33 @@ async def import_upload(request: Request, file: UploadFile = File(...), update_s
 
 
 @router.get("/export.csv")
-def export_csv(user: User = Depends(shop_user), db: Session = Depends(get_db)):
+def export_csv(q: str = "", category: str = "", status: str = "", supplier_id: int = 0,
+               user: User = Depends(shop_user), db: Session = Depends(get_db)):
+    """Exports exactly what the product list is showing (search, category and status filters)."""
+    rows = shop_products(db, user.shop_id, q=q, category=category, status=status, supplier_id=supplier_id or None)
+    labels = {"out": "Out of stock", "low": "Low", "over": "Overstock", "ok": "OK"}
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["name", "sku", "barcode", "category", "supplier", "cost_price", "sell_price", "stock", "min_stock", "target_stock"])
-    for p in shop_products(db, user.shop_id):
+    w.writerow(["name", "sku", "barcode", "category", "supplier", "cost_price", "sell_price",
+                "stock", "min_stock", "target_stock", "status", "order_qty"])
+    for p in rows:
         w.writerow([p.name, p.sku, p.barcode, p.category, p.supplier.name if p.supplier else "",
-                    p.cost_price, p.sell_price, p.stock, p.min_stock, p.target_stock])
+                    p.cost_price, p.sell_price, p.stock, p.min_stock, p.target_stock,
+                    labels.get(p.status, p.status), p.order_qty])
+    parts = ["stockvane"]
+    if status:
+        parts.append(labels.get(status, status).lower().replace(" ", "-"))
+    if category:
+        parts.append(re.sub(r"[^a-z0-9]+", "-", category.lower()).strip("-"))
+    if supplier_id and rows and rows[0].supplier:
+        parts.append(re.sub(r"[^a-z0-9]+", "-", rows[0].supplier.name.lower()).strip("-"))
+    if q:
+        parts.append("search")
+    if len(parts) == 1:
+        parts.append("all-products")
+    name = "-".join(parts) + "-" + date.today().isoformat() + ".csv"
     return Response(buf.getvalue(), media_type="text/csv",
-                    headers={"Content-Disposition": "attachment; filename=stockvane-products.csv"})
+                    headers={"Content-Disposition": f"attachment; filename={name}"})
 
 
 @router.post("/sample", dependencies=[Depends(check_csrf)])

@@ -1,6 +1,10 @@
-from datetime import datetime, timedelta, timezone
+import csv
+import io
+from datetime import date, datetime, timedelta, timezone
+from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, Form, Request
+from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -77,9 +81,7 @@ def adjust_save(request: Request, pid: int, kind: str = Form(...), qty: str = Fo
     return redirect(f"/products/{p.id}", f"{ADJUST_TYPES[kind]}: {sign}{change}. Stock is now {p.stock}.")
 
 
-@router.get("/history")
-def history(request: Request, type: str = "", days: int = 30, q: str = "",
-            user: User = Depends(shop_user), db: Session = Depends(get_db)):
+def _history_rows(db: Session, user: User, type: str, days: int, q: str) -> list[StockMovement]:
     since = datetime.now(timezone.utc) - timedelta(days=max(1, min(days, 3650)))
     stmt = (select(StockMovement).join(Product)
             .where(StockMovement.shop_id == user.shop_id, StockMovement.created_at >= since))
@@ -87,8 +89,36 @@ def history(request: Request, type: str = "", days: int = 30, q: str = "",
         stmt = stmt.where(StockMovement.type == type)
     if q:
         stmt = stmt.where(Product.name.ilike(f"%{q.strip()}%"))
-    rows = list(db.scalars(stmt.order_by(StockMovement.created_at.desc(), StockMovement.id.desc()).limit(500)))
+    return list(db.scalars(stmt.order_by(StockMovement.created_at.desc(), StockMovement.id.desc()).limit(5000)))
+
+
+@router.get("/history")
+def history(request: Request, type: str = "", days: int = 30, q: str = "",
+            user: User = Depends(shop_user), db: Session = Depends(get_db)):
+    rows = _history_rows(db, user, type, days, q)[:500]
     units_in = sum(m.qty_change for m in rows if m.qty_change > 0)
     units_out = -sum(m.qty_change for m in rows if m.qty_change < 0)
+    params = {"days": days}
+    if type:
+        params["type"] = type
+    if q:
+        params["q"] = q
     return render(request, "stock/history.html", user=user, nav="history", rows=rows, type=type, days=days, q=q,
-                  types=MOVEMENT_TYPES, units_in=units_in, units_out=units_out)
+                  types=MOVEMENT_TYPES, units_in=units_in, units_out=units_out,
+                  export_url="/stock/history.csv?" + urlencode(params))
+
+
+@router.get("/history.csv")
+def history_csv(type: str = "", days: int = 30, q: str = "",
+                user: User = Depends(shop_user), db: Session = Depends(get_db)):
+    rows = _history_rows(db, user, type, days, q)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["date", "time", "product", "barcode", "type", "change", "stock_after", "note", "by"])
+    for m in rows:
+        w.writerow([m.created_at.strftime("%Y-%m-%d"), m.created_at.strftime("%H:%M"), m.product.name,
+                    m.product.barcode, m.type_label, m.qty_change, m.stock_after, m.note, m.user_email])
+    kind = MOVEMENT_TYPES.get(type, "all").lower().replace(" ", "-")
+    name = f"stockvane-history-{kind}-last-{days}-days-{date.today().isoformat()}.csv"
+    return Response(buf.getvalue(), media_type="text/csv",
+                    headers={"Content-Disposition": f"attachment; filename={name}"})

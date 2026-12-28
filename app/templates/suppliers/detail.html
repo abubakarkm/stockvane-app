@@ -4,7 +4,7 @@
 {% block content %}
 <p class="crumb"><a href="/suppliers">← Suppliers</a></p>
 <div class="head"><div><h1>{{ s.name }}</h1><p class="muted">Lead time {{ s.lead_time_days }} days{% if s.email %} · <a href="mailto:{{ s.email }}">{{ s.email }}</a>{% endif %}{% if s.phone %} · {{ s.phone }}{% endif %}</p></div>
-<div class="actions"><a class="btn" href="/suppliers/{{ s.id }}/edit">Edit</a></div></div>
+<div class="actions"><a class="btn" href="/products/export.csv?supplier_id={{ s.id }}&status=low" title="Low stock items from this supplier">Export low stock</a><a class="btn" href="/products/export.csv?supplier_id={{ s.id }}">Export all {{ rows|length }}</a><a class="btn" href="/suppliers/{{ s.id }}/edit">Edit</a></div></div>
 {% if s.notes %}<div class="panel"><p>{{ s.notes }}</p></div>{% endif %}
 <section class="panel">
   <div class="panel-head"><h2>Products from this supplier ({{ rows|length }})</h2></div>

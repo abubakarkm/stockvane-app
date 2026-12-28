@@ -2,7 +2,8 @@
 {% from "_macros.html" import pills %}
 {% block title %}Stock count{% endblock %}
 {% block content %}
-<div class="head"><div><h1>Stock count</h1><p class="muted">Type what's on the shelf, or scan each item. Leave a box empty to skip that product.</p></div></div>
+<div class="head"><div><h1>Stock count</h1><p class="muted">Type what's on the shelf, or scan each item. Leave a box empty to skip that product.</p></div>
+<div class="actions"><a class="btn" href="/products/export.csv{{ ('?category=' ~ category|urlencode) if category }}" title="Download the products on this count as a sheet">Download count sheet ({{ rows|length }})</a></div></div>
 {{ pills('/stock/count', category, categories) }}
 <div class="panel scanbar">
   <label>Scan mode<input id="count-scan" placeholder="Scan a barcode: each scan adds 1" autocomplete="off" data-noscan></label>

@@ -4,7 +4,7 @@
 {% block content %}
 <div class="head">
   <div><h1>Products</h1><p class="muted">{{ rows|length }} shown</p></div>
-  <div class="actions"><a class="btn" href="/products/import">Import</a><a class="btn" href="/products/export.csv">Export</a><a class="btn primary" href="/products/new">Add product</a></div>
+  <div class="actions"><a class="btn" href="/products/import">Import</a><a class="btn" href="{{ export_url }}" title="Downloads the products shown below">{{ 'Export ' ~ rows|length ~ ' shown' if filtered else 'Export all' }}</a><a class="btn primary" href="/products/new">Add product</a></div>
 </div>
 <form class="search" method="get" action="/products">
   <input type="search" name="q" value="{{ q }}" placeholder="Search by name, SKU or scan a barcode" autofocus data-scan>

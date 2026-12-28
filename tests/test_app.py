@@ -199,3 +199,39 @@ def test_supabase_flow(client, monkeypatch):
     assert r.status_code == 400
     r = client.post("/reset", data={"csrf": tok, "access_token": "good", "password": "newpass123"}, follow_redirects=True)
     assert "Password updated" in r.text
+
+
+def test_export_follows_filters(client):
+    signup(client)
+    tok = csrf(client, "/dashboard")
+    client.post("/products/sample", data={"csrf": tok})
+    page = client.get("/products?status=out").text
+    assert "/products/export.csv?status=out" in page and "Export " in page
+    r = client.get("/products/export.csv?status=out")
+    lines = [l for l in r.text.strip().splitlines()[1:]]
+    assert lines and all(",Out of stock," in l for l in lines)
+    assert "stockvane-out-of-stock-" in r.headers["content-disposition"]
+    full = client.get("/products/export.csv").text.strip().splitlines()
+    assert len(full) == 140 and len(lines) < 139
+    r = client.get("/products/export.csv?category=E-liquid&status=low")
+    assert all(",E-liquid," in l and ",Low," in l for l in r.text.strip().splitlines()[1:])
+
+
+def test_exports_on_other_pages(client):
+    signup(client)
+    tok = csrf(client, "/dashboard")
+    client.post("/products/sample", data={"csrf": tok})
+    hist = client.get("/stock/history?type=opening&days=7").text
+    assert "/stock/history.csv?days=7&amp;type=opening" in hist
+    r = client.get("/stock/history.csv?type=opening&days=7")
+    body = r.text.strip().splitlines()
+    assert len(body) > 50 and all(",Opening stock," in l for l in body[1:])
+    assert "history-opening-stock-last-7-days" in r.headers["content-disposition"]
+    sup = client.get("/suppliers").text
+    sid = int(re.search(r'/suppliers/(\d+)"', sup).group(1))
+    page = client.get(f"/suppliers/{sid}").text
+    assert f"/products/export.csv?supplier_id={sid}&status=low" in page
+    r = client.get(f"/products/export.csv?supplier_id={sid}")
+    supplier_name = r.text.strip().splitlines()[1].split(",")[4]
+    assert all(l.split(",")[4] == supplier_name for l in r.text.strip().splitlines()[1:])
+    assert "Download count sheet" in client.get("/stock/count?category=Pod%20kit").text
