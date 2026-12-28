@@ -168,3 +168,10 @@ h1 .badge{vertical-align:middle;font-size:.8rem;margin-left:6px}
 .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
 .bar div{width:100%;background:var(--brand-2);border-radius:4px 4px 0 0;min-height:2px}
 .bar span{font-size:.65rem;color:var(--muted);margin-top:4px;white-space:nowrap}
+/* round 4 */
+.spark{display:inline-flex;align-items:flex-end;gap:2px;height:22px}
+.spark i{display:block;width:5px;background:var(--brand-2);border-radius:1px;opacity:.85}
+.model-box{display:flex;flex-direction:column;gap:6px;border-left:4px solid var(--brand)}
+tr.sel td{background:var(--brand-soft)}
+.tbl td a{white-space:normal}
+.tbl-wrap .tbl td:nth-child(2){min-width:220px}

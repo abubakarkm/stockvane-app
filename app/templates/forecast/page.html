@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}AI forecast{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>AI forecast</h1><p class="muted">Expected sales per product, what's at risk of running out, and smarter reorder targets.</p></div>
+  <div class="actions"><a class="btn" href="/forecast/export.csv?category={{ category|urlencode }}&show={{ show }}">Export {{ items|length }} shown</a></div>
+</div>
+{% if res.weeks == 0 %}
+<div class="panel welcome">
+  <h2>No sales history yet</h2>
+  <p>The forecast learns from past sales. Connect your till, import a sales report, or load demo history to see it in action.</p>
+  <div class="actions">
+    <form method="post" action="/forecast/demo-history"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn primary">Load 12 weeks of demo sales history</button></form>
+    <a class="btn" href="/sales/import">Import sales report</a><a class="btn" href="/connections">Connect till</a>
+  </div>
+</div>
+{% else %}
+<div class="panel model-box">
+  <div><b>Model:</b> {{ methods[res.method] }} · based on <b>{{ res.weeks }} week{{ 's' if res.weeks != 1 }}</b> of sales{% if res.weeks < 8 %} <span class="badge low">More history = better forecasts</span>{% endif %}</div>
+  {% if res.accuracy %}
+  <div class="small muted">Back-test on the last 4 weeks (hidden from the model): average error {{ '%.2f'|format(res.accuracy.used) }} units/week per product
+    vs {{ '%.2f'|format(res.accuracy.baseline) }} for a simple 4-week average
+    ({% if res.accuracy.improvement > 0 %}{{ res.accuracy.improvement }}% more accurate{% elif res.accuracy.improvement == 0 %}about the same{% else %}{{ -res.accuracy.improvement }}% less accurate{% endif %}).
+    {% if res.accuracy.ml is defined and res.method != 'ml' %}The machine-learning model was also tested ({{ '%.2f'|format(res.accuracy.ml) }}) and wasn't better on this data, so the simpler model is used.{% endif %}
+    {% if res.method == 'ml' %}Exponential smoothing scored {{ '%.2f'|format(res.accuracy.smoothing) }}.{% endif %}</div>
+  {% endif %}
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>By category</h2><span class="muted small">Units per week · trend = last 4 weeks vs the 4 before</span></div>
+  <table class="tbl click"><thead><tr><th>Category</th><th class="r">Products</th><th class="r">Sold last 4 wks</th><th class="r">Trend</th><th class="r">Forecast / wk</th><th class="r">🔥 Fast</th><th class="r">🐢 Slow</th><th class="r">⚠️ At risk</th><th class="r">📦 Overstock</th></tr></thead><tbody>
+  {% for c in summary %}<tr onclick="location.href='/forecast?category={{ c.name|urlencode }}'" class="{{ 'sel' if category == c.name }}">
+    <td><a href="/forecast?category={{ c.name|urlencode }}"><b>{{ c.name }}</b></a></td><td class="r">{{ c.products }}</td><td class="r">{{ c.last4|num }}</td>
+    <td class="r {{ 'pos' if c.trend and c.trend > 0 else 'neg' if c.trend and c.trend < 0 }}">{{ ('+' if c.trend > 0 else '') ~ c.trend ~ '%' if c.trend is not none else '—' }}</td>
+    <td class="r b">{{ '%.1f'|format(c.weekly) }}</td><td class="r">{{ c.fast }}</td><td class="r">{{ c.slow }}</td>
+    <td class="r {{ 'neg' if c.at_risk }}">{{ c.at_risk }}</td><td class="r">{{ c.overstock }}</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+
+<div class="pills"><a href="/forecast{{ '?show=' ~ show if show }}" class="{{ 'on' if not category }}">All categories</a>
+  {% for c in categories %}<a href="/forecast?category={{ c|urlencode }}{{ '&show=' ~ show if show }}" class="{{ 'on' if category == c }}">{{ c }}</a>{% endfor %}</div>
+<div class="pills small">{% for k, v in shows.items() %}<a href="/forecast?{{ 'category=' ~ category|urlencode ~ '&' if category }}show={{ k }}" class="{{ 'on' if show == k }}">{{ v }} ({{ counts[k] }})</a>{% endfor %}</div>
+
+<form method="post" action="/forecast/apply">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="category" value="{{ category }}"><input type="hidden" name="show" value="{{ show }}">
+  {% if items %}
+  <div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th><input type="checkbox" onclick="document.querySelectorAll('.pick').forEach(c=>c.checked=this.checked)"></th><th>Product</th><th>Last weeks</th><th class="r">Stock</th><th class="r">Forecast / wk</th><th class="r">Next 4 wks</th><th class="r">Trend</th><th class="r">Weeks of cover</th><th>Status</th><th class="r">Min · Target now</th><th class="r">Smart min · target</th></tr></thead><tbody>
+  {% for i in items %}{% set p = i.product %}
+  <tr>
+    <td>{% if i.needs_new_targets %}<input type="checkbox" class="pick" name="pid" value="{{ p.id }}">{% endif %}</td>
+    <td><a href="/products/{{ p.id }}">{{ p.name }}</a><div class="tiny muted">{{ p.category }}</div></td>
+    <td>{% set mx = (i.history[-12:] or [0])|max %}<span class="spark">{% for v in i.history[-12:] %}<i style="height:{{ (3 + 19 * v / mx)|round|int if mx else 3 }}px" title="{{ v }}"></i>{% endfor %}</span></td>
+    <td class="r b {{ 'neg' if p.stock <= 0 }}">{{ p.stock }}</td>
+    <td class="r b">{{ '%.1f'|format(i.weekly) }}<div class="tiny muted">{{ '%.0f'|format(i.low) }}–{{ '%.0f'|format(i.high) }}</div></td>
+    <td class="r">{{ '%.0f'|format(i.next4) }}</td>
+    <td class="r {{ 'pos' if i.trend and i.trend > 0 else 'neg' if i.trend and i.trend < 0 }}">{{ ('+' if i.trend > 0 else '') ~ i.trend ~ '%' if i.trend is not none else '—' }}</td>
+    <td class="r {{ 'neg' if i.at_risk }}">{{ i.weeks_cover if i.weeks_cover is not none else '—' }}</td>
+    <td class="nowrap">{{ {'fast':'🔥 Fast','steady':'✅ Steady','slow':'🐢 Slow','none':'⚪ No sales'}[i.label] }}{% if i.at_risk %} <span class="badge out">At risk</span>{% endif %}{% if i.overstock %} <span class="badge over">Overstock</span>{% endif %}</td>
+    <td class="r muted">{{ p.min_stock }} · {{ p.target_stock }}</td>
+    <td class="r {{ 'b' if i.needs_new_targets }}">{{ i.smart_min }} · {{ i.smart_target }}</td>
+  </tr>{% endfor %}
+  </tbody></table></div>
+  <div class="sticky-actions"><span class="muted small">Smart targets = forecast × supplier lead time + safety stock (90% service level). Tick products to apply.</span><button class="btn primary">Apply smart targets to ticked</button></div>
+  {% else %}<div class="empty"><p>No products match this filter.</p></div>{% endif %}
+</form>
+{% if res.weeks and res.weeks < 8 %}
+<form method="post" action="/forecast/demo-history" class="panel"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <p class="small muted">Demo or testing? Load 12 weeks of realistic demo history (labelled Demo till, doesn't change current stock).</p><button class="btn">Load demo sales history</button></form>
+{% endif %}
+<section class="panel"><h2>How to read this</h2>
+<ul class="list small">
+  <li><b>Forecast / wk</b>: expected units sold next week, with a likely range underneath (about 80% of weeks fall inside it).</li>
+  <li><b>Weeks of cover</b>: how long current stock lasts at the forecast rate. <b>At risk</b> means it will likely run out before a new delivery could arrive (supplier lead time).</li>
+  <li><b>Fast / Steady / Slow</b> are judged within each category, so a slow pod kit isn't compared with a fast e-liquid.</li>
+  <li><b>Smart targets</b> set the reorder point and target stock from real demand instead of fixed numbers. Apply them, and the suggested order uses them.</li>
+</ul></section>
+{% endif %}
+{% endblock %}

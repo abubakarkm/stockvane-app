@@ -1,7 +1,7 @@
 // Stockvane service worker: makes the app installable and keeps the look cached.
 // Stock data is always fetched live, never served from cache.
-const CACHE = 'stockvane-v3';
-const ASSETS = ['/static/style.css?v=3', '/static/app.js?v=3', '/static/icons/icon-192.png'];
+const CACHE = 'stockvane-v4';
+const ASSETS = ['/static/style.css?v=4', '/static/app.js?v=4', '/static/icons/icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

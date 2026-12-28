@@ -53,7 +53,7 @@ class Matcher:
 
 
 def record_sale(db: Session, shop_id: str, source: str, external_id: str, sold_at: datetime,
-                lines: list[dict], matcher: Matcher, who: str) -> Sale | None:
+                lines: list[dict], matcher: Matcher, who: str, apply_stock: bool = True) -> Sale | None:
     """Saves one sale and reduces stock for matched lines. Returns None if it was already recorded."""
     exists = db.scalars(select(Sale.id).where(Sale.shop_id == shop_id, Sale.source == source,
                                              Sale.external_id == external_id)).first()
@@ -74,7 +74,7 @@ def record_sale(db: Session, shop_id: str, source: str, external_id: str, sold_a
         sale.lines.append(SaleLine(shop_id=shop_id, product_id=product.id if product else None,
                                    external_key=str(ln.get("key", ""))[:250], name=str(ln.get("name", ""))[:250],
                                    qty=qty, amount=amount))
-        if product:
+        if product and apply_stock:
             move_stock(db, who_obj, product, -qty, "sale", f"{sale.source_label} sale {external_id}"[:255])
     sale.total = total
     return sale

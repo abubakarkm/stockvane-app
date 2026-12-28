@@ -61,3 +61,10 @@ See [SETUP.md](SETUP.md) for step-by-step instructions to put Stockvane online w
 ## License
 
 MIT
+
+## AI forecast (v0.4)
+- Weekly sales history per product from the till, imports or demo history.
+- Two models are back-tested on the last 4 weeks against a simple 4-week average: exponential smoothing with a damped trend, and a gradient-boosting model (scikit-learn, Poisson loss) trained across all products. The more accurate one is used, and the page shows the error figures.
+- Products labelled Fast / Steady / Slow / No sales within their own category, plus At risk (stock runs out before a delivery could arrive) and Overstock (more than 8 weeks of cover).
+- Category summary with trend, and filters by category and label; export follows the filters.
+- Smart targets: reorder point = forecast × (supplier lead time + review week) + safety stock at a 90% service level. Apply to ticked products and the suggested purchase order uses them.
