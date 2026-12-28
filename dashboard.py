@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Form, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request
 from fastapi.responses import FileResponse, Response
 from pathlib import Path
 from sqlalchemy import select
@@ -19,7 +19,8 @@ def home(request: Request):
 
 
 @router.get("/dashboard")
-def dashboard(request: Request, user: User = Depends(shop_user), db: Session = Depends(get_db)):
+def dashboard(request: Request, background: BackgroundTasks, user: User = Depends(shop_user),
+              db: Session = Depends(get_db)):
     prods = shop_products(db, user.shop_id)
     s = summary(db, user.shop_id)
     out = [p for p in prods if p.status == "out"]
@@ -34,8 +35,17 @@ def dashboard(request: Request, user: User = Depends(shop_user), db: Session = D
     drafts = db.scalars(select(PurchaseOrder).where(PurchaseOrder.shop_id == user.shop_id,
                                                   PurchaseOrder.status == "draft")).all()
     n_suggest = len(osvc.suggestions(db, user.shop_id))
+    from .. import connectors as cx
+    from .. import sales as ssvc
+    today_lines = ssvc.sales_lines(db, user.shop_id, "today")
+    week_lines = ssvc.sales_lines(db, user.shop_id, "7d")
+    background.add_task(cx.sync_in_background, user.shop_id)
+    from ..models import Connection
+    conns = db.scalars(select(Connection).where(Connection.shop_id == user.shop_id, Connection.active.is_(True))).all()
     return render(request, "dashboard.html", user=user, nav="dashboard", s=s, out=out[:10], low=low[:10],
-                  recent=recent, empty=not prods, open_pos=open_pos, n_drafts=len(drafts), n_suggest=n_suggest)
+                  recent=recent, empty=not prods, open_pos=open_pos, n_drafts=len(drafts), n_suggest=n_suggest,
+                  units_today=sum(l.qty for l in today_lines), units_week=sum(l.qty for l in week_lines),
+                  conns=conns, n_unmatched=len(ssvc.unmatched_items(db, user.shop_id)))
 
 
 @router.get("/settings")

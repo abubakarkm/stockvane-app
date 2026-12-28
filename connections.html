@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Till connections{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Till connections</h1><p class="muted">Connect your till so every sale reduces stock automatically, with no weekly uploads.</p></div></div>
+{% if n_unmatched %}<div class="banner">🔗 {{ n_unmatched }} sold item{{ 's' if n_unmatched != 1 }} need matching to products. <a href="/sales/unmatched">Match them →</a></div>{% endif %}
+{% macro status(c) -%}
+  {% if c and c.active %}<span class="badge {{ 'ok' if c.last_status == 'ok' else 'out' }}">{{ 'Connected' if c.last_status == 'ok' else 'Problem' }}</span>
+  <p class="small muted">Last sync: {{ c.last_sync_at.strftime('%d %b, %H:%M') if c.last_sync_at else 'not yet' }}{% if c.last_message %} · {{ c.last_message }}{% endif %}</p>{% endif %}
+{%- endmacro %}
+<div class="grid2">
+<section class="panel">
+  <div class="panel-head"><h2>Epos Now</h2></div>
+  {{ status(conns.get('eposnow')) }}
+  {% set c = conns.get('eposnow') %}
+  {% if c and c.active %}
+    <div class="actions">
+      <form method="post" action="/connections/eposnow/sync"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn primary">Sync now</button></form>
+      <form method="post" action="/connections/eposnow/disconnect" data-confirm="Disconnect Epos Now?"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn danger">Disconnect</button></form>
+    </div>
+  {% else %}
+  <form method="post" action="/connections/eposnow" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p class="small muted">In Epos Now Back Office: <b>Web Integrations → REST API</b>, create an <b>API device</b>, then copy its API key and secret.</p>
+    <label>API key<input name="api_key" required autocomplete="off"></label>
+    <label>API secret<input name="api_secret" type="password" required autocomplete="off"></label>
+    <label>Start counting sales from<select name="start"><option value="now">Now (recommended)</option><option value="today">The start of today</option></select>
+      <small>Earlier sales are skipped so stock isn't reduced twice.</small></label>
+    <button class="btn primary">Connect Epos Now</button>
+  </form>
+  {% endif %}
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>SumUp</h2></div>
+  {{ status(conns.get('sumup')) }}
+  {% set c = conns.get('sumup') %}
+  {% if c and c.active %}
+    <div class="actions">
+      <form method="post" action="/connections/sumup/sync"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn primary">Sync now</button></form>
+      <form method="post" action="/connections/sumup/disconnect" data-confirm="Disconnect SumUp?"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn danger">Disconnect</button></form>
+    </div>
+  {% else %}
+  <form method="post" action="/connections/sumup" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p class="small muted">In SumUp: create an <b>API key</b> (Developer settings), and copy your <b>merchant code</b> (Profile / Account details).</p>
+    <label>API key<input name="api_key" type="password" required autocomplete="off"></label>
+    <label>Merchant code<input name="merchant_code" required autocomplete="off"></label>
+    <label>Start counting sales from<select name="start"><option value="now">Now (recommended)</option><option value="today">The start of today</option></select></label>
+    <button class="btn primary">Connect SumUp</button>
+  </form>
+  {% endif %}
+</section>
+</div>
+<section class="panel">
+  <div class="panel-head"><h2>Demo till</h2></div>
+  <p class="muted small">No till connected yet? The demo till rings up about 20 realistic sales so you can see stock drop, products go low and the suggested order update. Demo sales are labelled "Demo till".</p>
+  <form method="post" action="/connections/demo/simulate"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn">Ring up demo sales</button></form>
+</section>
+<section class="panel">
+  <h2>How syncing works</h2>
+  <ul class="list small">
+    <li>Stockvane fetches new sales whenever you open the Dashboard or Sales page (if it's been more than 10 minutes since the last sync). <b>Sync now</b> fetches straight away.</li>
+    <li>Each sale is recorded once, even if it's fetched twice.</li>
+    <li>Items are matched to your products by barcode, then SKU, then name. Anything that doesn't match waits on <a href="/sales/unmatched">Match sold items</a>.</li>
+    <li>Credentials are stored encrypted. Disconnecting deletes them.</li>
+    <li>For fully live syncing around the clock, the app needs to be always on (Render paid plan). On the free plan, sales made while the app was asleep are caught up when it wakes.</li>
+  </ul>
+</section>
+{% endblock %}

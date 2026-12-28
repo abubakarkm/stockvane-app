@@ -26,9 +26,12 @@
   <a class="card amber" href="/products?status=low"><span class="lbl">Low stock</span><span class="val">{{ s.low }}</span><span class="sub">Below reorder point</span></a>
   <a class="card" href="/products?status=over"><span class="lbl">Overstock</span><span class="val">{{ s.over }}</span><span class="sub">Well above target</span></a>
   <div class="card"><span class="lbl">Stock value</span><span class="val">{{ s.value|euro }}</span><span class="sub">At cost price</span></div>
+  <a class="card" href="/sales?period=today"><span class="lbl">Sold today</span><span class="val">{{ units_today|num }}</span><span class="sub">{{ units_week|num }} units in the last 7 days</span></a>
   <a class="card" href="/goods-in"><span class="lbl">Deliveries due</span><span class="val">{{ open_pos|length }}</span><span class="sub">{% set late = open_pos|selectattr('expected_date')|selectattr('expected_date', 'lt', today)|list %}{{ late|length ~ ' late' if late else 'Sent orders awaiting delivery' }}</span></a>
 </div>
 {% if n_suggest %}<div class="banner">🧾 <b>{{ n_suggest }} products</b> need ordering and aren't on order yet. <a href="/orders/suggest">Create the suggested order →</a></div>{% endif %}
+{% if not conns %}<div class="banner">🔌 Connect your till (Epos Now or SumUp) so sales reduce stock automatically. <a href="/connections">Set up a connection →</a></div>{% endif %}
+{% if n_unmatched %}<div class="banner">🔗 {{ n_unmatched }} sold item{{ 's' if n_unmatched != 1 }} need matching to products. <a href="/sales/unmatched">Match them →</a></div>{% endif %}
 {% if n_drafts %}<div class="banner">📝 You have <b>{{ n_drafts }} draft order{{ 's' if n_drafts != 1 }}</b> not yet sent. <a href="/orders?status=draft">Review and send →</a></div>{% endif %}
 <div class="grid2">
   <section class="panel">

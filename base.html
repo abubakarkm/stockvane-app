@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/static/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
-<link rel="stylesheet" href="/static/style.css?v=2">
+<link rel="stylesheet" href="/static/style.css?v=3">
 </head>
 <body class="{% block body_class %}{% if user and user.shop_id %}app{% else %}plain{% endif %}{% endblock %}">
 {% if user and user.shop_id %}
@@ -23,11 +23,12 @@
     <a href="/orders" class="{{ 'on' if nav=='orders' }}">Purchase orders</a>
     <a href="/goods-in" class="{{ 'on' if nav=='goods_in' }}">Goods in</a>
     <a href="/suppliers" class="{{ 'on' if nav=='suppliers' }}">Suppliers</a>
+    <a href="/sales" class="{{ 'on' if nav=='sales' }}">Sales</a>
     <div class="soon">Coming next</div>
-    <span class="dim">Sales &amp; EPOS</span>
     <span class="dim">AI forecast</span>
   </nav>
   <div class="side-foot">
+    <a href="/connections" class="{{ 'on' if nav=='connections' }}">Till connections</a>
     <a href="/settings" class="{{ 'on' if nav=='settings' }}">Settings</a>
     <button type="button" class="linklike" id="install-btn" hidden>Install app</button>
     <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linklike">Log out</button></form>
@@ -43,6 +44,6 @@
   {% if flash_msg %}<div class="flash {{ flash_msg.k }}">{{ flash_msg.m }}</div>{% endif %}
   {% block content %}{% endblock %}
 </main>
-<script src="/static/app.js?v=2" defer></script>
+<script src="/static/app.js?v=3" defer></script>
 </body>
 </html>

@@ -1,31 +1,39 @@
 {% extends "base.html" %}
-{% block title %}Purchase orders{% endblock %}
+{% block title %}Sales{% endblock %}
 {% block content %}
 <div class="head">
-  <div><h1>Purchase orders</h1><p class="muted">Orders to your suppliers, from draft to delivered.</p></div>
-  <div class="actions"><a class="btn" href="/orders/new">New order</a><a class="btn primary" href="/orders/suggest">Suggested order{% if n_suggest %} ({{ n_suggest }}){% endif %}</a></div>
+  <div><h1>Sales</h1><p class="muted">Sales from your till or imported reports. Every sale reduces stock.</p></div>
+  <div class="actions"><a class="btn" href="/sales/import">Import sales file</a><a class="btn" href="/connections">Till connections</a><a class="btn" href="{{ export_url }}">Export {{ 'filtered' if filtered else periods[period]|lower }}</a></div>
 </div>
-{% if n_suggest %}<div class="banner">🧾 <b>{{ n_suggest }} products</b> are below their reorder point and not yet on order. <a href="/orders/suggest">Review the suggested order →</a></div>{% endif %}
-<div class="pills">
-  <a href="/orders" class="{{ 'on' if not status }}">All</a>
-  <a href="/orders?status=draft" class="{{ 'on' if status=='draft' }}">Draft ({{ counts.draft }})</a>
-  <a href="/orders?status=open" class="{{ 'on' if status=='open' }}">Awaiting delivery ({{ counts.sent + counts.partial }})</a>
-  <a href="/orders?status=received" class="{{ 'on' if status=='received' }}">Received ({{ counts.received }})</a>
-  <a href="/orders?status=cancelled" class="{{ 'on' if status=='cancelled' }}">Cancelled ({{ counts.cancelled }})</a>
+{% if unmatched %}<div class="banner">🔗 <b>{{ unmatched }} sold item{{ 's' if unmatched != 1 }}</b> couldn't be matched to a product, so stock wasn't reduced for them yet. <a href="/sales/unmatched">Match them →</a></div>{% endif %}
+<div class="pills">{% for k, v in periods.items() %}<a href="/sales?period={{ k }}{{ '&source=' ~ source if source }}{{ '&q=' ~ q|urlencode if q }}" class="{{ 'on' if period==k }}">{{ v }}</a>{% endfor %}</div>
+<form class="search" method="get" action="/sales">
+  <input type="hidden" name="period" value="{{ period }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="Filter by product">
+  <select name="source"><option value="">All sources</option>{% for k, v in sources.items() %}<option value="{{ k }}" {{ 'selected' if source==k }}>{{ v }}</option>{% endfor %}</select>
+  <button class="btn">Filter</button>
+</form>
+<div class="cards">
+  <div class="card"><span class="lbl">Sales</span><span class="val">{{ n_sales|num }}</span><span class="sub">{{ periods[period] }}</span></div>
+  <div class="card"><span class="lbl">Units sold</span><span class="val">{{ units|num }}</span></div>
+  <div class="card"><span class="lbl">Revenue</span><span class="val">{{ revenue|euro }}</span><span class="sub">As recorded by the till</span></div>
+  <div class="card"><span class="lbl">Avg units / sale</span><span class="val">{{ '%.1f'|format(units / n_sales) if n_sales else '—' }}</span></div>
 </div>
-{% if rows %}
-<div class="tbl-wrap"><table class="tbl click">
-<thead><tr><th>Order</th><th>Supplier</th><th>Created</th><th>Expected</th><th class="r">Lines</th><th class="r">Units</th><th class="r">Received</th><th class="r">Value</th><th>Status</th></tr></thead><tbody>
-{% for po in rows %}
-<tr onclick="location.href='/orders/{{ po.id }}'">
-  <td><a href="/orders/{{ po.id }}"><b>{{ po.number }}</b></a></td><td>{{ po.supplier.name }}</td>
-  <td class="muted nowrap">{{ po.created_at.strftime('%d %b %Y') }}</td>
-  <td class="nowrap">{{ po.expected_date.strftime('%d %b') if po.expected_date else '—' }}</td>
-  <td class="r">{{ po.lines|length }}</td><td class="r">{{ po.units_ordered }}</td><td class="r">{{ po.units_received }}</td>
-  <td class="r">{{ po.total_cost|euro }}</td><td><span class="badge po-{{ po.status }}">{{ po.status_label }}</span></td>
-</tr>{% endfor %}
-</tbody></table></div>
-{% else %}
-<div class="empty"><p>No orders here yet.</p><a class="btn primary" href="/orders/suggest">Start from the suggested order</a></div>
-{% endif %}
+{% if days|length > 1 %}
+<section class="panel"><div class="panel-head"><h2>Units sold per day</h2></div>
+  <div class="bars">{% for d, n in days %}<div class="bar" title="{{ d }}: {{ n }} units"><div style="height:{{ (100 * n / peak)|round|int if peak else 0 }}%"></div><span>{{ d[8:] }}/{{ d[5:7] }}</span></div>{% endfor %}</div>
+</section>{% endif %}
+<div class="grid2">
+  <section class="panel"><div class="panel-head"><h2>Top sellers</h2></div>
+    {% if top %}<table class="tbl"><thead><tr><th>Product</th><th class="r">Units</th><th class="r">Revenue</th><th class="r">Stock now</th></tr></thead><tbody>
+    {% for t in top %}<tr><td>{% if t.product %}<a href="/products/{{ t.product.id }}">{{ t.name }}</a>{% else %}<span class="muted">{{ t.name }}</span> <span class="badge low">Unmatched</span>{% endif %}</td>
+      <td class="r b">{{ t.qty }}</td><td class="r">{{ t.amount|euro }}</td><td class="r {{ 'neg' if t.product and t.product.stock <= 0 }}">{{ t.product.stock if t.product else '—' }}</td></tr>{% endfor %}
+    </tbody></table>{% else %}<p class="muted">No sales in this period.</p>{% endif %}
+  </section>
+  <section class="panel"><div class="panel-head"><h2>Recent sales</h2></div>
+    {% if recent %}<table class="tbl"><thead><tr><th>When</th><th>Source</th><th class="r">Items</th><th class="r">Total</th></tr></thead><tbody>
+    {% for s in recent %}<tr><td class="muted nowrap">{{ s.sold_at.strftime('%d %b, %H:%M') }}</td><td>{{ s.source_label }}</td><td class="r">{{ s.lines|sum(attribute='qty') }}</td><td class="r">{{ s.total|euro }}</td></tr>{% endfor %}
+    </tbody></table>{% else %}<p class="muted">Nothing yet. <a href="/connections">Connect your till</a> or <a href="/sales/import">import a sales report</a>.</p>{% endif %}
+  </section>
+</div>
 {% endblock %}

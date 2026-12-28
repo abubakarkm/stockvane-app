@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Check sales import{% endblock %}
+{% block content %}
+<p class="crumb"><a href="/sales/import">← Import sales</a></p>
+<div class="head"><div><h1>Check before importing</h1><p class="muted">{{ filename }} · {{ preview|length }} items · {{ n_days }} day{{ 's' if n_days != 1 }} ({{ first }}{{ ' to ' ~ last if last != first }}). Nothing changes until you confirm.</p></div></div>
+<form method="post" action="/sales/import/confirm" class="panel">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="token" value="{{ token }}">
+  <table class="tbl"><thead><tr><th>In the file</th><th class="r">Sold</th><th>Stockvane product</th><th class="r">Stock now → after</th></tr></thead><tbody>
+  {% for ln in preview %}{% set p = by_id.get(ln.product_id) %}
+  <tr class="{{ '' if p else 'out-short' }}"><td>{{ ln.name }}{% if ln.key != ln.name %}<div class="tiny muted">{{ ln.key }}</div>{% endif %}</td><td class="r b">{{ ln.qty }}</td>
+    <td>{% if p %}✅ {{ p.name }}{% elif ln.ignored %}<span class="muted">Ignored (not a stock item)</span>
+      {% else %}<input type="hidden" name="key_{{ loop.index0 }}" value="{{ ln.key }}">
+      <select name="map_{{ loop.index0 }}"><option value="">Decide later</option><option value="0">Not a stock item (ignore)</option>{% for pr in products %}<option value="{{ pr.id }}">{{ pr.name }}</option>{% endfor %}</select>{% endif %}</td>
+    <td class="r">{% if p %}{{ p.stock }} → <b class="{{ 'neg' if p.stock - ln.qty < 0 }}">{{ p.stock - ln.qty }}</b>{% else %}—{% endif %}</td></tr>
+  {% endfor %}</tbody></table>
+  <p class="muted small" style="margin-top:10px">Items left on "Decide later" are saved as unmatched; you can match them on the Sales page and stock is reduced then.</p>
+  <div class="sticky-actions"><button class="btn primary">Confirm import</button></div>
+</form>
+{% endblock %}

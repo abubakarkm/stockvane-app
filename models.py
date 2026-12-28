@@ -242,3 +242,82 @@ class GoodsReceiptLine(Base):
     @property
     def outcome_label(self) -> str:
         return LINE_OUTCOMES.get(self.outcome, self.outcome)
+
+
+SALE_SOURCES = {"csv": "File import", "eposnow": "Epos Now", "sumup": "SumUp", "demo": "Demo till", "manual": "Manual"}
+
+
+class Sale(Base):
+    __tablename__ = "sales"
+    __table_args__ = (UniqueConstraint("shop_id", "source", "external_id", name="uq_sale_external"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    shop_id: Mapped[str] = mapped_column(ForeignKey("shops.id"), index=True)
+    source: Mapped[str] = mapped_column(String(20), index=True)
+    external_id: Mapped[str] = mapped_column(String(120))
+    sold_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+    total: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal("0"))
+    imported_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    lines: Mapped[list["SaleLine"]] = relationship(back_populates="sale", cascade="all, delete-orphan")
+
+    @property
+    def source_label(self) -> str:
+        return SALE_SOURCES.get(self.source, self.source)
+
+
+class SaleLine(Base):
+    __tablename__ = "sale_lines"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    sale_id: Mapped[int] = mapped_column(ForeignKey("sales.id", ondelete="CASCADE"), index=True)
+    shop_id: Mapped[str] = mapped_column(ForeignKey("shops.id"), index=True)
+    product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id"), nullable=True, index=True)
+    external_key: Mapped[str] = mapped_column(String(250), default="")
+    name: Mapped[str] = mapped_column(String(250), default="")
+    qty: Mapped[int] = mapped_column(Integer, default=0)
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal("0"))
+    sale: Mapped[Sale] = relationship(back_populates="lines")
+    product: Mapped[Product | None] = relationship()
+
+
+class ProductLink(Base):
+    """Remembers which Stockvane product an item from a till or file refers to."""
+    __tablename__ = "product_links"
+    __table_args__ = (UniqueConstraint("shop_id", "source", "external_key", name="uq_product_link"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    shop_id: Mapped[str] = mapped_column(ForeignKey("shops.id"), index=True)
+    source: Mapped[str] = mapped_column(String(20))
+    external_key: Mapped[str] = mapped_column(String(250))
+    product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id"), nullable=True)  # None = ignore
+    product: Mapped[Product | None] = relationship()
+
+
+class Connection(Base):
+    __tablename__ = "connections"
+    __table_args__ = (UniqueConstraint("shop_id", "provider", name="uq_connection"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    shop_id: Mapped[str] = mapped_column(ForeignKey("shops.id"), index=True)
+    provider: Mapped[str] = mapped_column(String(20))
+    secret: Mapped[str] = mapped_column(Text, default="")          # encrypted JSON of credentials
+    hook_token: Mapped[str] = mapped_column(String(64), default="")
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    sync_from: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_sync_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_status: Mapped[str] = mapped_column(String(20), default="")
+    last_message: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+    @property
+    def label(self) -> str:
+        return SALE_SOURCES.get(self.provider, self.provider)
+
+
+class ImportBatch(Base):
+    __tablename__ = "import_batches"
+    __table_args__ = (UniqueConstraint("shop_id", "checksum", name="uq_import_checksum"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    shop_id: Mapped[str] = mapped_column(ForeignKey("shops.id"), index=True)
+    checksum: Mapped[str] = mapped_column(String(64))
+    filename: Mapped[str] = mapped_column(String(255), default="")
+    rows: Mapped[int] = mapped_column(Integer, default=0)
+    units: Mapped[int] = mapped_column(Integer, default=0)
+    user_email: Mapped[str] = mapped_column(String(255), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

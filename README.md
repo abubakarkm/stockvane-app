@@ -2,7 +2,7 @@
 
 Stock control and reordering for independent shops. Stockvane is a web app that can be installed on a computer or phone like a normal app.
 
-**Version 0.2:** accounts and logins, products, suppliers, stock counts with barcode scanning, stock adjustments, full stock history, purchase orders, goods in with delivery checks, and supplier performance.
+**Version 0.3:** accounts and logins, products, suppliers, stock counts with barcode scanning, stock adjustments, full stock history, purchase orders, goods in with delivery checks, supplier performance, and sales from Epos Now, SumUp or imported reports.
 
 > The original portfolio demo with simulated data and AI forecasting lives at [stockvane.streamlit.app](https://stockvane.streamlit.app) ([repo](https://github.com/abubakarkm/stockvane-inventory-system)). This repository is the production version that real shops can use.
 
@@ -22,12 +22,17 @@ Stock control and reordering for independent shops. Stockvane is a web app that 
 | Goods in | Receive deliveries four ways: upload the supplier's Excel/CSV note, type quantities, scan items, or read a photo of the paper note with AI. Each line is checked against the order (complete, short, missing, over, not ordered) before stock is added |
 | Supplier claims | Differences become a ready-to-send message to the supplier |
 | Supplier performance | Fill rate, lines delivered in full and on-time rate per supplier, built from real deliveries |
+| Sales | Sales reduce stock automatically. Sales page with period and source filters, units per day, top sellers and filtered export |
+| Till connections | Epos Now (REST API) and SumUp (Sales API) connectors: encrypted credentials, test connection, sync now, automatic catch-up, duplicate protection by sale ID, and sales from before connecting are skipped |
+| Sales import | Upload any till's sales report (CSV/Excel) with a preview before anything changes; the same file can't be imported twice |
+| Item matching | Till items are matched by barcode, SKU, then name; anything unmatched waits for a one-time match that is remembered and applied to past sales |
+| Demo till | Rings up realistic sales for demonstrations |
 | Installable | Works in any browser and can be installed to the desktop or home screen |
 
 ## Coming next
 
-- Sales import (EPOS CSV) and live connectors for Epos Now and SumUp
-- AI demand forecasting and smart reorder targets
+- AI demand forecasting and smart reorder targets from real sales
+- Always-on syncing and webhooks once Epos Now's webhook API supports sales events
 - Live sales from Epos Now and SumUp
 
 ## Tech stack

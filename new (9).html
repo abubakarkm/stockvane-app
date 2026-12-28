@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Receive delivery{% endblock %}
+{% block content %}
+<p class="crumb"><a href="/goods-in">← Goods in</a></p>
+<div class="head"><div><h1>Receive delivery</h1>
+  <p class="muted">{% if po %}Order <a href="/orders/{{ po.id }}">{{ po.number }}</a> · {{ po.supplier.name }} · {{ po.units_ordered - po.units_received }} units outstanding{% else %}{{ sup.name }} · no purchase order{% endif %}</p></div></div>
+{% set base = '/goods-in/new?' ~ ('po_id=' ~ po.id if po else 'supplier_id=' ~ sup.id) %}
+<div class="tabs">
+  {% for k, label in methods.items() %}<a href="{{ base }}&method={{ k }}" class="{{ 'on' if method==k }}">{{ {'upload':'📄','typed':'✍️','scan':'🔫','photo':'📷'}[k] }} {{ label }}</a>{% endfor %}
+</div>
+<form method="post" action="/goods-in/check" enctype="multipart/form-data" class="panel form wide-form" id="gi-form">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="stage" value="input">
+  <input type="hidden" name="method" value="{{ method }}">
+  {% if po %}<input type="hidden" name="po_id" value="{{ po.id }}">{% else %}<input type="hidden" name="supplier_id" value="{{ sup.id }}">{% endif %}
+
+  {% if method == 'upload' %}
+    <p>Upload the supplier's delivery note or invoice as <b>Excel or CSV</b>. Columns are recognised automatically: a code (barcode, EAN or item code) or description, and a quantity (Qty, Delivered, Shipped…).</p>
+    <label>File (.xlsx or .csv)<input type="file" name="file" accept=".csv,.xlsx,.xlsm,text/csv" required></label>
+    {% if po %}<p class="small muted">No file to hand? <a href="/orders/{{ po.id }}/sample-note.csv">Download a sample delivery note</a> for this order to test with.</p>{% endif %}
+  {% elif method == 'typed' %}
+    <p>{% if po %}Quantities are filled in with what was ordered. Change any that arrived differently.{% else %}Type the quantity received for each product.{% endif %}</p>
+    {% if typed_rows %}
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Product</th><th>Code</th>{% if po %}<th class="r">Expected</th>{% endif %}<th class="r">Received</th></tr></thead><tbody>
+    {% for r in typed_rows %}<tr><td>{{ r.product.name }}</td><td class="muted tiny">{{ r.product.barcode or r.product.sku }}</td>{% if po %}<td class="r">{{ r.expected }}</td>{% endif %}
+      <td class="r"><input class="count" type="number" min="0" name="recv_{{ r.product.id }}" value="{{ r.value }}"></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="muted">No products to list. Use Scan or Upload instead.</p>{% endif %}
+    <div class="row-inline"><label class="grow">Something else arrived?<select id="extra-pick"><option value="">— Add another product —</option>{% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+      <label>Qty<input type="number" min="1" id="extra-qty" class="count"></label><button type="button" class="btn" id="extra-add">Add</button></div>
+    <div id="extra-list" class="small"></div>
+  {% elif method == 'scan' %}
+    <p>Scan each item as you unpack it. Every scan adds 1. Scanned items are matched by barcode.</p>
+    <label>Scan here<input id="gi-scan" autocomplete="off" placeholder="Click here, then scan" autofocus data-noscan></label>
+    <span id="gi-msg" class="small muted"></span>
+    <table class="tbl" id="gi-table"><thead><tr><th>Product</th><th class="r">Scanned</th><th></th></tr></thead><tbody></tbody></table>
+    <div id="gi-hidden"></div>
+    <script id="gi-catalogue" type="application/json">{{ catalogue|safe }}</script>
+  {% elif method == 'photo' %}
+    {% if vision_on %}
+      <p>Take a clear photo of the paper delivery note (flat, good light, whole page). AI reads the product lines and quantities, and you check them on the next page before anything is added to stock.</p>
+      <label>Photo (JPG or PNG)<input type="file" name="file" accept="image/jpeg,image/png,image/webp" capture="environment" required></label>
+    {% else %}
+      <div class="flash error">Photo reading isn't switched on yet. The shop owner can turn it on by adding an Anthropic API key (<code>ANTHROPIC_API_KEY</code>) in Render's Environment settings. Until then, use Upload, Type or Scan.</div>
+    {% endif %}
+  {% endif %}
+
+  {% if method != 'photo' or vision_on %}
+  <div class="row">
+    <label>Delivery note / invoice number <span class="opt">(optional)</span><input name="reference" maxlength="100"></label>
+  </div>
+  <div class="actions"><button class="btn primary">Check delivery →</button></div>
+  {% endif %}
+</form>
+{% endblock %}

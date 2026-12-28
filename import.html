@@ -1,22 +1,24 @@
 {% extends "base.html" %}
-{% block title %}Import products{% endblock %}
+{% block title %}Import sales{% endblock %}
 {% block content %}
-<p class="crumb"><a href="/products">← Products</a></p>
-<div class="head"><div><h1>Import products</h1><p class="muted">Upload a CSV or Excel file, for example a product export from your till or a supplier price list.</p></div></div>
-{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
-<form method="post" action="/products/import" enctype="multipart/form-data" class="panel form">
+<p class="crumb"><a href="/sales">← Sales</a></p>
+<div class="head"><div><h1>Import a sales report</h1><p class="muted">Upload a sales export from any till (CSV or Excel). Stockvane reduces stock for what was sold.</p></div></div>
+<form method="post" action="/sales/import" enctype="multipart/form-data" class="panel form">
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <label>File (.csv or .xlsx)<input type="file" name="file" accept=".csv,.xlsx,.xlsm,text/csv" required></label>
-  <label class="check"><input type="checkbox" name="update_stock" value="1" checked> Use the stock quantities in the file</label>
-  <div class="actions"><button class="btn primary">Import</button><a class="btn ghost" href="/products/import/template.csv">Download template</a></div>
+  <label>Sales file (.csv or .xlsx)<input type="file" name="file" accept=".csv,.xlsx,.xlsm,text/csv" required></label>
+  <div class="actions"><button class="btn primary">Preview import →</button><a class="btn ghost" href="/sales/import/template.csv">Download template</a></div>
 </form>
 <div class="panel">
   <h2>How it works</h2>
   <ul class="list">
-    <li>Columns are recognised by common names: <b>Name / Product / Description</b>, <b>Barcode / EAN</b>, <b>SKU / Code</b>, <b>Category</b>, <b>Supplier</b>, <b>Cost</b>, <b>Price</b>, <b>Stock / Qty</b>, <b>Min</b>, <b>Target</b>.</li>
-    <li>Products that already exist (same barcode, SKU or name) are updated, and new ones are added.</li>
-    <li>New supplier names are created for you.</li>
-    <li>Stock changes from an import are recorded in the stock history.</li>
+    <li>Needs a <b>product</b> column (name, barcode or SKU) and a <b>quantity sold</b> column. A <b>date</b> column and <b>total</b> are optional.</li>
+    <li>You'll see a preview first: what will be deducted, and any items that couldn't be matched. Nothing changes until you confirm.</li>
+    <li>The same file can't be imported twice, so stock is never reduced twice by accident.</li>
+    <li>Item matches you choose are remembered for next time.</li>
   </ul>
 </div>
+{% if batches %}<section class="panel"><div class="panel-head"><h2>Previous imports</h2></div>
+<table class="tbl"><thead><tr><th>When</th><th>File</th><th class="r">Rows</th><th class="r">Units</th><th>By</th></tr></thead><tbody>
+{% for b in batches %}<tr><td class="muted nowrap">{{ b.created_at.strftime('%d %b %Y, %H:%M') }}</td><td>{{ b.filename }}</td><td class="r">{{ b.rows }}</td><td class="r">{{ b.units }}</td><td class="muted tiny">{{ b.user_email }}</td></tr>{% endfor %}
+</tbody></table></section>{% endif %}
 {% endblock %}

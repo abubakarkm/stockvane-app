@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Match sold items{% endblock %}
+{% block content %}
+<p class="crumb"><a href="/sales">← Sales</a></p>
+<div class="head"><div><h1>Match sold items</h1><p class="muted">These sold items didn't match any product (different name or no barcode in the till). Match each once and it's remembered; stock is reduced for past sales straight away.</p></div></div>
+{% if items %}
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item from</th><th>Name in the till / file</th><th class="r">Units sold</th><th>Match to</th><th></th></tr></thead><tbody>
+{% for it in items %}<tr><td>{{ sources.get(it.source, it.source) }}</td><td>{{ it.name }}<div class="tiny muted">{{ it.key }}</div></td><td class="r b">{{ it.qty }}</td>
+  <td colspan="2"><form method="post" action="/sales/unmatched" class="row-inline" style="margin:0">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="source" value="{{ it.source }}"><input type="hidden" name="key" value="{{ it.key }}">
+    <select name="product_id" class="grow"><option value="">— Choose —</option><option value="0">Not a stock item (ignore)</option>{% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select>
+    <button class="btn">Save</button></form></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty"><p>Everything sold is matched to a product. 👍</p></div>{% endif %}
+{% endblock %}

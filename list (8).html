@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Goods in{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Goods in</h1><p class="muted">Check deliveries against what you ordered, then add them to stock.</p></div></div>
+<section class="panel">
+  <div class="panel-head"><h2>Awaiting delivery</h2><a href="/orders?status=open">All open orders</a></div>
+  {% if open_pos %}
+  <table class="tbl"><thead><tr><th>Order</th><th>Supplier</th><th>Expected</th><th class="r">Units outstanding</th><th></th></tr></thead><tbody>
+  {% for po in open_pos %}{% set late = po.expected_date and po.expected_date < today %}
+  <tr><td><a href="/orders/{{ po.id }}"><b>{{ po.number }}</b></a></td><td>{{ po.supplier.name }}</td>
+    <td class="nowrap {{ 'neg' if late }}">{{ po.expected_date.strftime('%d %b') if po.expected_date else '—' }}{% if late %} · late{% endif %}</td>
+    <td class="r">{{ po.units_ordered - po.units_received }}</td>
+    <td class="r"><a class="btn primary" href="/goods-in/new?po_id={{ po.id }}">Receive</a></td></tr>
+  {% endfor %}</tbody></table>
+  {% else %}<p class="muted">No orders waiting. Sent orders appear here.</p>{% endif %}
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>Delivery without an order</h2></div>
+  <form method="get" action="/goods-in/new" class="row-inline">
+    <label class="grow">Supplier<select name="supplier_id" required><option value="">— Choose —</option>{% for s in suppliers %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
+    <button class="btn">Receive delivery</button>
+  </form>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>Recent deliveries</h2></div>
+  {% if receipts %}
+  <table class="tbl click"><thead><tr><th>Received</th><th>Supplier</th><th>Order</th><th>Reference</th><th>Method</th><th class="r">Units</th><th class="r">Issues</th></tr></thead><tbody>
+  {% for r in receipts %}<tr onclick="location.href='/goods-in/{{ r.id }}'"><td class="nowrap"><a href="/goods-in/{{ r.id }}">{{ r.received_at.strftime('%d %b %Y, %H:%M') }}</a></td>
+    <td>{{ r.supplier.name if r.supplier else '—' }}</td><td>{{ r.po.number if r.po else '—' }}</td><td class="muted">{{ r.reference or '—' }}</td>
+    <td>{{ r.method_label }}</td><td class="r">{{ r.units }}</td><td class="r {{ 'neg' if r.issues }}">{{ r.issues or '✓' }}</td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}<p class="muted">No deliveries received yet.</p>{% endif %}
+</section>
+{% endblock %}

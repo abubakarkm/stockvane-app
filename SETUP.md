@@ -54,3 +54,15 @@ Goods in can read a photo of a paper delivery note. This uses Anthropic's API an
 2. Render → stockvane-app → **Environment** → **Add environment variable**: `ANTHROPIC_API_KEY` = your key → Save.
 
 Without the key, the photo option explains how to turn it on and the other three methods work as normal.
+
+## Connecting a till (Epos Now or SumUp)
+
+In Stockvane go to **Till connections**.
+
+**Epos Now:** Back Office → Web Integrations → REST API → add an **API device** → copy its **API key** and **API secret** into Stockvane → Connect.
+
+**SumUp:** create an **API key** in your SumUp developer settings and copy your **merchant code** (Profile / Account details) into Stockvane → Connect.
+
+Choose "Start counting sales from: Now" so earlier sales aren't deducted twice. Credentials are stored encrypted using `SECRET_KEY`; don't change `SECRET_KEY` on Render after connecting or you'll need to reconnect.
+
+The connectors were built from Epos Now's and SumUp's published API documentation and tested against simulated responses. Test with a developer or sandbox account first; field names may need small adjustments the first time they meet the real systems.
