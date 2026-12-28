@@ -26,7 +26,9 @@ def supplier_list(request: Request, user: User = Depends(shop_user), db: Session
             st["products"] += 1
             st["low"] += p.status in ("low", "out")
             st["value"] += p.stock_value
-    return render(request, "suppliers/list.html", user=user, nav="suppliers", rows=sups, stats=stats)
+    from ..orders import supplier_stats
+    perf = supplier_stats(db, user.shop_id)
+    return render(request, "suppliers/list.html", user=user, nav="suppliers", rows=sups, stats=stats, perf=perf)
 
 
 def _fill(s: Supplier, form: dict) -> str | None:
@@ -73,7 +75,12 @@ def supplier_detail(request: Request, sid: int, user: User = Depends(shop_user),
     if not s:
         return redirect("/suppliers", "Supplier not found.", "error")
     prods = shop_products(db, user.shop_id, supplier_id=s.id)
-    return render(request, "suppliers/detail.html", user=user, nav="suppliers", s=s, rows=prods)
+    from ..models import PurchaseOrder
+    from ..orders import supplier_stats
+    pos = list(db.scalars(select(PurchaseOrder).where(PurchaseOrder.supplier_id == s.id, PurchaseOrder.shop_id == user.shop_id)
+                          .order_by(PurchaseOrder.created_at.desc()).limit(10)))
+    return render(request, "suppliers/detail.html", user=user, nav="suppliers", s=s, rows=prods, pos=pos,
+                  perf=supplier_stats(db, user.shop_id).get(s.id))
 
 
 @router.get("/{sid}/edit")

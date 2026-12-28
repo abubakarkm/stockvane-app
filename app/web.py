@@ -1,5 +1,6 @@
 """Shared web helpers: sessions, CSRF protection, templates and flash messages."""
 import secrets
+from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -120,7 +121,7 @@ def shop_user(user: User = Depends(current_user)) -> User:
 def render(request: Request, template: str, user: User | None = None, status_code: int = 200, **ctx):
     msg = read_flash(request)
     ctx.update(request=request, user=user, csrf=csrf_token(request), nav=ctx.get("nav", ""),
-               auth_mode=settings.auth_mode, flash_msg=msg)
+               auth_mode=settings.auth_mode, flash_msg=msg, today=date.today())
     response = templates.TemplateResponse(request, template, ctx, status_code=status_code)
     if msg:
         response.delete_cookie("sv_flash", path="/")

@@ -89,14 +89,24 @@ def summary(db: Session, shop_id: str) -> dict:
 # ---------------------------------------------------------------- imports
 
 SYNONYMS = {
-    "name": ["name", "product", "product name", "item", "item name", "description", "title"],
-    "sku": ["sku", "code", "product code", "item code", "ref", "reference", "plu"],
+    "name": ["name", "product", "product name", "item", "item name", "description", "title",
+             "product description", "item description"],
+    "sku": ["sku", "code", "product code", "item code", "ref", "reference", "plu", "item no", "item number",
+            "article", "article no", "part no", "part number", "stock code"],
     "barcode": ["barcode", "ean", "upc", "gtin", "bar code", "ean13"],
     "category": ["category", "department", "group", "type", "product category"],
     "supplier": ["supplier", "vendor", "brand supplier", "supplier name"],
     "cost_price": ["cost", "cost price", "unit cost", "buy price", "cost price ex vat", "purchase price"],
     "sell_price": ["price", "sell price", "sale price", "retail price", "rrp", "selling price"],
-    "stock": ["stock", "qty", "quantity", "on hand", "stock on hand", "current stock", "in stock"],
+    "stock": ["stock", "qty", "quantity", "on hand", "stock on hand", "current stock", "in stock",
+              "qty delivered", "delivered", "quantity delivered", "qty shipped", "shipped", "qty despatched",
+              "despatched", "dispatched", "qty dispatched", "units", "received", "qty received",
+              "sold", "qty sold", "quantity sold", "units sold", "items sold", "sales qty", "no sold"],
+    "date": ["date", "sale date", "transaction date", "day", "date sold", "datetime", "time"],
+    "amount": ["amount", "total", "sales", "net sales", "gross sales", "revenue", "sales value", "value",
+               "line total", "total sales"],
+    "txn": ["receipt", "receipt no", "receipt number", "transaction", "transaction id", "transaction no",
+            "order", "order id", "sale id"],
     "min_stock": ["min", "min stock", "minimum", "reorder point", "reorder level", "min level"],
     "target_stock": ["target", "target stock", "max", "max stock", "par", "par level", "order up to"],
 }

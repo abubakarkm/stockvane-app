@@ -10,7 +10,7 @@
 <div class="cards">
   <div class="card"><span class="lbl">In stock</span><span class="val">{{ p.stock }}</span><span class="sub">{{ badge(p.status) }}</span></div>
   <div class="card"><span class="lbl">Reorder point</span><span class="val">{{ p.min_stock }}</span><span class="sub">Target {{ p.target_stock }}</span></div>
-  <div class="card"><span class="lbl">To order</span><span class="val">{{ p.order_qty }}</span><span class="sub">{{ 'Back up to target' if p.order_qty else 'Nothing needed' }}</span></div>
+  <div class="card"><span class="lbl">On order</span><span class="val">{{ on_order }}</span><span class="sub">{{ 'Still need ' ~ [p.order_qty - on_order, 0]|max if p.order_qty else 'Nothing needed' }}</span></div>
   <div class="card"><span class="lbl">Price</span><span class="val">{{ p.sell_price|euro }}</span><span class="sub">Cost {{ p.cost_price|euro }}</span></div>
 </div>
 <div class="panel">

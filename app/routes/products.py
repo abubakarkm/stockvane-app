@@ -161,7 +161,9 @@ def product_detail(request: Request, pid: int, user: User = Depends(shop_user), 
     moves = list(db.scalars(select(StockMovement).where(StockMovement.product_id == p.id,
                                                         StockMovement.shop_id == user.shop_id)
                             .order_by(StockMovement.created_at.desc(), StockMovement.id.desc()).limit(25)))
-    return render(request, "products/detail.html", user=user, nav="products", p=p, moves=moves)
+    from ..orders import on_order
+    return render(request, "products/detail.html", user=user, nav="products", p=p, moves=moves,
+                  on_order=on_order(db, user.shop_id).get(p.id, 0))
 
 
 @router.get("/{pid}/edit")

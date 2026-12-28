@@ -9,7 +9,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import settings
 from .db import init_db
-from .routes import auth, dashboard, products, stock, suppliers
+from .routes import auth, dashboard, goods_in, orders, products, sales, stock, suppliers
 from .web import NoShop, NotLoggedIn, read_session, redirect, render
 
 
@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Stockvane", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")), name="static")
-for r in (auth, dashboard, products, stock, suppliers):
+for r in (auth, dashboard, goods_in, orders, products, sales, stock, suppliers):
     app.include_router(r.router)
 
 
