@@ -45,3 +45,12 @@ Open your Render address → **Create an account** → confirm the email → log
 - On Supabase's free plan a project is paused after a week without activity; open the app regularly or upgrade.
 - Supabase's built-in email sender has a low hourly limit, so it's fine for testing. For real customers, set up your own email sender (SMTP) in Supabase.
 - Every time you upload new code to GitHub, Render redeploys automatically.
+
+## Optional: reading delivery-note photos with AI
+
+Goods in can read a photo of a paper delivery note. This uses Anthropic's API and costs a small amount per photo.
+
+1. Create an API key at console.anthropic.com and set a monthly spending limit.
+2. Render → stockvane-app → **Environment** → **Add environment variable**: `ANTHROPIC_API_KEY` = your key → Save.
+
+Without the key, the photo option explains how to turn it on and the other three methods work as normal.

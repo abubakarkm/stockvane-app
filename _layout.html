@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block main_class %}auth{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <div class="auth-brand"><img src="/static/icons/icon-192.png" alt=""><span>Stockvane</span></div>
+  {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+  {% block card %}{% endblock %}
+</div>
+{% if auth_mode == 'local' %}<p class="devnote">Local test mode: logins are stored on this computer only. Connect Supabase for real accounts.</p>{% endif %}
+{% endblock %}

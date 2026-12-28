@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<p class="crumb"><a href="/products">← Products</a></p>
+<div class="head">
+  <div><h1>{{ p.name }}</h1><p class="muted">{{ p.category }}{% if p.supplier %} · <a href="/suppliers/{{ p.supplier.id }}">{{ p.supplier.name }}</a>{% endif %}</p></div>
+  <div class="actions"><a class="btn primary" href="/stock/adjust/{{ p.id }}">Adjust stock</a><a class="btn" href="/products/{{ p.id }}/edit">Edit</a></div>
+</div>
+<div class="cards">
+  <div class="card"><span class="lbl">In stock</span><span class="val">{{ p.stock }}</span><span class="sub">{{ badge(p.status) }}</span></div>
+  <div class="card"><span class="lbl">Reorder point</span><span class="val">{{ p.min_stock }}</span><span class="sub">Target {{ p.target_stock }}</span></div>
+  <div class="card"><span class="lbl">On order</span><span class="val">{{ on_order }}</span><span class="sub">{{ 'Still need ' ~ [p.order_qty - on_order, 0]|max if p.order_qty else 'Nothing needed' }}</span></div>
+  <div class="card"><span class="lbl">Price</span><span class="val">{{ p.sell_price|euro }}</span><span class="sub">Cost {{ p.cost_price|euro }}</span></div>
+</div>
+<div class="panel">
+  <dl class="facts">
+    <dt>Barcode</dt><dd>{{ p.barcode or '—' }}</dd>
+    <dt>SKU</dt><dd>{{ p.sku or '—' }}</dd>
+    <dt>Stock value</dt><dd>{{ p.stock_value|euro }}</dd>
+    <dt>Margin</dt><dd>{% if p.sell_price and p.sell_price > 0 %}{{ '%.0f'|format((p.sell_price - p.cost_price) / p.sell_price * 100) }}%{% else %}—{% endif %}</dd>
+  </dl>
+</div>
+<section class="panel">
+  <div class="panel-head"><h2>Stock history</h2></div>
+  {% if moves %}<table class="tbl"><thead><tr><th>When</th><th>Type</th><th>Note</th><th class="r">Change</th><th class="r">After</th><th>By</th></tr></thead><tbody>
+  {% for m in moves %}<tr><td class="muted nowrap">{{ m.created_at.strftime('%d %b %Y, %H:%M') }}</td><td>{{ m.type_label }}</td><td class="muted">{{ m.note }}</td><td class="r {{ 'pos' if m.qty_change > 0 else 'neg' }}">{{ '%+d'|format(m.qty_change) }}</td><td class="r">{{ m.stock_after }}</td><td class="muted tiny">{{ m.user_email }}</td></tr>{% endfor %}
+  </tbody></table>{% else %}<p class="muted">No movements yet.</p>{% endif %}
+</section>
+<form method="post" action="/products/{{ p.id }}/delete" data-confirm="Remove {{ p.name }}? Its stock history is kept." class="danger-zone">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn danger">Remove product</button>
+</form>
+{% endblock %}

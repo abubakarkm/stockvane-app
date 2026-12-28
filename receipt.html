@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Delivery{% endblock %}
+{% block content %}
+<p class="crumb"><a href="/goods-in">← Goods in</a></p>
+<div class="head"><div><h1>Delivery {{ rec.reference or ('#' ~ rec.id) }}</h1>
+  <p class="muted">{{ rec.received_at.strftime('%d %b %Y, %H:%M') }} · {{ rec.supplier.name if rec.supplier else '' }}{% if rec.po %} · order <a href="/orders/{{ rec.po.id }}">{{ rec.po.number }}</a>{% endif %} · {{ rec.method_label }} · by {{ rec.user_email }}
+  {% if rec.on_time is not none %} · {{ '✅ on time' if rec.on_time else '⏰ late' }}{% endif %}</p></div>
+  {% if rec.po and rec.po.is_open %}<div class="actions"><a class="btn" href="/goods-in/new?po_id={{ rec.po.id }}">Receive the rest</a></div>{% endif %}</div>
+<section class="panel">
+  <table class="tbl"><thead><tr><th>Product</th>{% if rec.po %}<th class="r">Expected</th>{% endif %}<th class="r">Received</th>{% if rec.po %}<th>Check</th>{% endif %}</tr></thead><tbody>
+  {% for l in lines %}<tr><td><a href="/products/{{ l.product.id }}">{{ l.product.name }}</a></td>{% if rec.po %}<td class="r">{{ l.expected }}</td>{% endif %}<td class="r">{{ l.received }}</td>
+    {% if rec.po %}<td><span class="badge oc-{{ l.outcome }}">{{ {'complete':'✅ Complete','short':'🟠 Short','missing':'🔴 Missing','over':'🔵 Over','extra':'🟣 Not ordered'}[l.outcome] }}</span></td>{% endif %}</tr>{% endfor %}
+  </tbody></table>
+  {% if rec.notes %}<p class="muted small" style="margin-top:10px">Notes: {{ rec.notes }}</p>{% endif %}
+</section>
+{% if claim %}
+<section class="panel">
+  <div class="panel-head"><h2>Message to supplier about the differences</h2>{% if mailto %}<a class="btn" href="{{ mailto }}">Open in email</a>{% endif %}</div>
+  <textarea rows="10" readonly class="mono" onclick="this.select()">{{ claim }}</textarea>
+</section>
+{% endif %}
+{% endblock %}

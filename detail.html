@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ po.number }}{% endblock %}
+{% block content %}
+<p class="crumb"><a href="/orders">← Purchase orders</a></p>
+<div class="head">
+  <div><h1>{{ po.number }} <span class="badge po-{{ po.status }}">{{ po.status_label }}</span></h1>
+    <p class="muted"><a href="/suppliers/{{ po.supplier.id }}">{{ po.supplier.name }}</a> · created {{ po.created_at.strftime('%d %b %Y') }} by {{ po.created_by }}
+    {% if po.sent_at %} · sent {{ po.sent_at.strftime('%d %b') }}{% endif %}{% if po.expected_date %} · expected {{ po.expected_date.strftime('%d %b') }}{% endif %}</p></div>
+  <div class="actions">
+    {% if po.status == 'draft' %}
+      <form method="post" action="/orders/{{ po.id }}/send"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn primary">Mark as sent</button></form>
+    {% elif po.is_open %}
+      <a class="btn primary" href="/goods-in/new?po_id={{ po.id }}">Receive delivery</a>
+    {% endif %}
+    <a class="btn" href="/orders/{{ po.id }}/order.csv">Download CSV</a>
+    <button type="button" class="btn" onclick="window.print()">Print</button>
+  </div>
+</div>
+<div class="cards small">
+  <div class="card"><span class="lbl">Lines</span><span class="val">{{ po.lines|length }}</span></div>
+  <div class="card"><span class="lbl">Units ordered</span><span class="val">{{ po.units_ordered }}</span></div>
+  <div class="card"><span class="lbl">Units received</span><span class="val">{{ po.units_received }}</span></div>
+  <div class="card"><span class="lbl">Order value</span><span class="val">{{ po.total_cost|euro }}</span></div>
+</div>
+{% if po.status == 'draft' %}
+<form method="post" action="/orders/{{ po.id }}/update" class="panel">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="panel-head"><h2>Order lines</h2><span class="muted small">Set a quantity to 0 to remove a line.</span></div>
+  <table class="tbl"><thead><tr><th>Product</th><th>Code</th><th class="r">Stock</th><th class="r">Unit cost</th><th class="r">Qty</th><th class="r">Line value</th></tr></thead><tbody>
+  {% for l in po.lines %}<tr><td>{{ l.product.name }}</td><td class="muted tiny">{{ l.product.barcode or l.product.sku }}</td><td class="r">{{ l.product.stock }}</td>
+    <td class="r">{{ l.unit_cost|euro }}</td><td class="r"><input class="count" type="number" min="0" name="qty_{{ l.id }}" value="{{ l.qty_ordered }}"></td><td class="r">{{ l.line_cost|euro }}</td></tr>{% endfor %}
+  </tbody></table>
+  <div class="row-inline">
+    <label class="grow">Add a product<select name="add_product"><option value="">— Choose —</option>{% for p in others %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+    <label>Qty<input type="number" min="1" name="add_qty" class="count"></label>
+  </div>
+  <label>Notes<textarea name="notes" rows="2" maxlength="2000">{{ po.notes }}</textarea></label>
+  <div class="actions" style="margin-top:12px"><button class="btn">Save changes</button></div>
+</form>
+{% else %}
+<section class="panel">
+  <div class="panel-head"><h2>Order lines</h2></div>
+  <table class="tbl"><thead><tr><th>Product</th><th>Code</th><th class="r">Ordered</th><th class="r">Received</th><th class="r">Outstanding</th><th class="r">Line value</th></tr></thead><tbody>
+  {% for l in po.lines %}<tr><td><a href="/products/{{ l.product.id }}">{{ l.product.name }}</a>{% if l.qty_ordered == 0 %} <span class="badge over">Not ordered</span>{% endif %}</td><td class="muted tiny">{{ l.product.barcode or l.product.sku }}</td>
+    <td class="r">{{ l.qty_ordered }}</td><td class="r">{{ l.qty_received }}</td><td class="r {{ 'neg' if l.outstanding }}">{{ l.outstanding }}</td><td class="r">{{ l.line_cost|euro }}</td></tr>{% endfor %}
+  </tbody></table>
+  {% if po.notes %}<p class="muted small" style="margin-top:10px">Notes: {{ po.notes }}</p>{% endif %}
+</section>
+{% endif %}
+<section class="panel">
+  <div class="panel-head"><h2>Send to supplier</h2>{% if mailto %}<a class="btn" href="{{ mailto }}">Open in email</a>{% endif %}</div>
+  {% if not po.supplier.email %}<p class="muted small">Add an order email for {{ po.supplier.name }} on the <a href="/suppliers/{{ po.supplier.id }}/edit">supplier page</a> to open this in your email app.</p>{% endif %}
+  <textarea rows="9" readonly class="mono" onclick="this.select()">{{ text }}</textarea>
+  <p class="muted small">Copy this into an email or WhatsApp. Marking the order as sent starts the delivery clock for supplier on-time tracking.</p>
+</section>
+{% if po.is_open %}
+<section class="panel"><div class="panel-head"><h2>Testing tip</h2></div>
+  <p class="muted small">No real delivery note? <a href="/orders/{{ po.id }}/sample-note.csv">Download a sample delivery note</a> (with a few typical short or missing lines), then upload it in Receive delivery.</p></section>
+{% endif %}
+{% if receipts %}
+<section class="panel"><div class="panel-head"><h2>Deliveries against this order</h2></div>
+  <table class="tbl"><thead><tr><th>Received</th><th>Reference</th><th>Method</th><th class="r">Units</th><th class="r">Issues</th></tr></thead><tbody>
+  {% for r in receipts %}<tr><td><a href="/goods-in/{{ r.id }}">{{ r.received_at.strftime('%d %b %Y, %H:%M') }}</a></td><td>{{ r.reference or '—' }}</td><td>{{ r.method_label }}</td><td class="r">{{ r.units }}</td><td class="r {{ 'neg' if r.issues }}">{{ r.issues }}</td></tr>{% endfor %}
+  </tbody></table></section>
+{% endif %}
+<div class="danger-zone actions">
+{% if po.status == 'draft' %}<form method="post" action="/orders/{{ po.id }}/delete" data-confirm="Delete draft {{ po.number }}?"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn danger">Delete draft</button></form>{% endif %}
+{% if po.is_open %}<form method="post" action="/orders/{{ po.id }}/cancel" data-confirm="Cancel {{ po.number }}? Anything not yet delivered will no longer count as on order."><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn danger">Cancel order</button></form>{% endif %}
+</div>
+{% endblock %}

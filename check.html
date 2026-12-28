@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Check delivery{% endblock %}
+{% block content %}
+<p class="crumb"><a href="/goods-in">← Goods in</a></p>
+<div class="head"><div><h1>Check delivery</h1>
+  <p class="muted">{% if po %}Against order <a href="/orders/{{ po.id }}">{{ po.number }}</a> · {{ po.supplier.name }}{% else %}{{ sup.name }} · no purchase order{% endif %}. Nothing is added to stock until you confirm.</p></div></div>
+<div class="cards small">
+  <div class="card"><span class="lbl">Units received</span><span class="val">{{ units }}</span></div>
+  {% if po %}<div class="card"><span class="lbl">Fill rate</span><span class="val {{ 'neg' if fill is not none and fill < 95 }}">{{ fill if fill is not none else '—' }}{{ '%' if fill is not none }}</span><span class="sub">Ordered units that arrived</span></div>
+  <div class="card"><span class="lbl">Complete</span><span class="val pos">{{ summary.complete }}</span></div>
+  <div class="card"><span class="lbl">Short / missing</span><span class="val {{ 'neg' if summary.short + summary.missing }}">{{ summary.short + summary.missing }}</span></div>
+  <div class="card"><span class="lbl">Extra / not ordered</span><span class="val">{{ summary.over + summary.extra }}</span></div>{% endif %}
+</div>
+<form method="post" action="/goods-in/confirm" class="panel">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="method" value="{{ method }}">
+  {% if po %}<input type="hidden" name="po_id" value="{{ po.id }}">{% else %}<input type="hidden" name="supplier_id" value="{{ sup.id }}">{% endif %}
+  {% if lines %}
+  <table class="tbl"><thead><tr><th>Product</th>{% if po %}<th class="r">Expected</th>{% endif %}<th class="r">Received</th><th>Check</th></tr></thead><tbody>
+  {% for l in lines %}<tr class="out-{{ l.outcome }}"><td>{{ l.product.name }}<div class="tiny muted">{{ l.product.barcode or l.product.sku }}</div></td>
+    {% if po %}<td class="r">{{ l.expected }}</td>{% endif %}
+    <td class="r"><input class="count" type="number" min="0" name="recv_{{ l.product.id }}" value="{{ l.received }}"></td>
+    <td>{% if po %}<span class="badge oc-{{ l.outcome }}">{{ {'complete':'✅ Complete','short':'🟠 Short','missing':'🔴 Missing','over':'🔵 Over','extra':'🟣 Not ordered'}[l.outcome] }}</span>{% else %}<span class="badge ok">Adding</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table>
+  {% endif %}
+  {% if unmatched %}
+  <h2 style="margin-top:18px">Couldn't match {{ unmatched|length }} line{{ 's' if unmatched|length != 1 }}</h2>
+  <p class="muted small">Pick the right product for each, or leave as "Skip". Skipped lines aren't added to stock.</p>
+  <table class="tbl"><thead><tr><th>On the note</th><th class="r">Qty</th><th>Match to product</th></tr></thead><tbody>
+  {% for u in unmatched %}<tr><td>{{ u.text }}{% if u.code and u.code != u.text %}<div class="tiny muted">{{ u.code }}</div>{% endif %}
+    <input type="hidden" name="unm_text_{{ loop.index0 }}" value="{{ u.text }}"><input type="hidden" name="unm_code_{{ loop.index0 }}" value="{{ u.code }}"></td>
+    <td class="r"><input class="count" type="number" min="0" name="unm_qty_{{ loop.index0 }}" value="{{ u.qty }}"></td>
+    <td><select name="unm_map_{{ loop.index0 }}"><option value="">Skip</option>{% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></td></tr>{% endfor %}
+  </tbody></table>
+  {% endif %}
+  <div class="row" style="margin-top:14px">
+    <label>Delivery note / invoice number<input name="reference" value="{{ reference }}" maxlength="100"></label>
+    <label>Notes <span class="opt">(optional)</span><input name="notes" value="{{ notes }}" maxlength="2000" placeholder="e.g. one box damaged"></label>
+  </div>
+  <div class="sticky-actions">
+    <button class="btn" formaction="/goods-in/check" name="stage" value="recheck">Re-check after changes</button>
+    <button class="btn primary">✅ Confirm delivery and add to stock</button>
+  </div>
+</form>
+{% endblock %}

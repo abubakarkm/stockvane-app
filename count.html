@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pills %}
+{% block title %}Stock count{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Stock count</h1><p class="muted">Type what's on the shelf, or scan each item. Leave a box empty to skip that product.</p></div>
+<div class="actions"><a class="btn" href="/products/export.csv{{ ('?category=' ~ category|urlencode) if category }}" title="Download the products on this count as a sheet">Download count sheet ({{ rows|length }})</a></div></div>
+{{ pills('/stock/count', category, categories) }}
+<div class="panel scanbar">
+  <label>Scan mode<input id="count-scan" placeholder="Scan a barcode: each scan adds 1" autocomplete="off" data-noscan></label>
+  <span id="scan-msg" class="muted small"></span>
+</div>
+{% if rows %}
+<form method="post" action="/stock/count" id="count-form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th>Product</th><th>Barcode</th><th class="r">System</th><th class="r">Counted</th><th class="r">Diff</th></tr></thead><tbody>
+  {% for p in rows %}
+  <tr data-barcode="{{ p.barcode }}" data-sku="{{ p.sku }}">
+    <td>{{ p.name }}</td><td class="muted tiny">{{ p.barcode }}</td><td class="r">{{ p.stock }}</td>
+    <td class="r"><input class="count" type="number" min="0" inputmode="numeric" name="count_{{ p.id }}" data-system="{{ p.stock }}"></td>
+    <td class="r diff"></td>
+  </tr>{% endfor %}
+  </tbody></table></div>
+  <div class="sticky-actions"><span id="count-summary" class="muted">0 products counted</span><button class="btn primary">Save count</button></div>
+</form>
+{% else %}<div class="empty"><p>No products to count yet.</p></div>{% endif %}
+{% endblock %}

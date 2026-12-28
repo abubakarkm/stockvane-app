@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Purchase orders{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Purchase orders</h1><p class="muted">Orders to your suppliers, from draft to delivered.</p></div>
+  <div class="actions"><a class="btn" href="/orders/new">New order</a><a class="btn primary" href="/orders/suggest">Suggested order{% if n_suggest %} ({{ n_suggest }}){% endif %}</a></div>
+</div>
+{% if n_suggest %}<div class="banner">🧾 <b>{{ n_suggest }} products</b> are below their reorder point and not yet on order. <a href="/orders/suggest">Review the suggested order →</a></div>{% endif %}
+<div class="pills">
+  <a href="/orders" class="{{ 'on' if not status }}">All</a>
+  <a href="/orders?status=draft" class="{{ 'on' if status=='draft' }}">Draft ({{ counts.draft }})</a>
+  <a href="/orders?status=open" class="{{ 'on' if status=='open' }}">Awaiting delivery ({{ counts.sent + counts.partial }})</a>
+  <a href="/orders?status=received" class="{{ 'on' if status=='received' }}">Received ({{ counts.received }})</a>
+  <a href="/orders?status=cancelled" class="{{ 'on' if status=='cancelled' }}">Cancelled ({{ counts.cancelled }})</a>
+</div>
+{% if rows %}
+<div class="tbl-wrap"><table class="tbl click">
+<thead><tr><th>Order</th><th>Supplier</th><th>Created</th><th>Expected</th><th class="r">Lines</th><th class="r">Units</th><th class="r">Received</th><th class="r">Value</th><th>Status</th></tr></thead><tbody>
+{% for po in rows %}
+<tr onclick="location.href='/orders/{{ po.id }}'">
+  <td><a href="/orders/{{ po.id }}"><b>{{ po.number }}</b></a></td><td>{{ po.supplier.name }}</td>
+  <td class="muted nowrap">{{ po.created_at.strftime('%d %b %Y') }}</td>
+  <td class="nowrap">{{ po.expected_date.strftime('%d %b') if po.expected_date else '—' }}</td>
+  <td class="r">{{ po.lines|length }}</td><td class="r">{{ po.units_ordered }}</td><td class="r">{{ po.units_received }}</td>
+  <td class="r">{{ po.total_cost|euro }}</td><td><span class="badge po-{{ po.status }}">{{ po.status_label }}</span></td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% else %}
+<div class="empty"><p>No orders here yet.</p><a class="btn primary" href="/orders/suggest">Start from the suggested order</a></div>
+{% endif %}
+{% endblock %}

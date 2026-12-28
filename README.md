@@ -2,7 +2,7 @@
 
 Stock control and reordering for independent shops. Stockvane is a web app that can be installed on a computer or phone like a normal app.
 
-**Version 0.1 (Round 1):** accounts and logins, products, suppliers, stock counts with barcode scanning, stock adjustments and a full stock history.
+**Version 0.2:** accounts and logins, products, suppliers, stock counts with barcode scanning, stock adjustments, full stock history, purchase orders, goods in with delivery checks, and supplier performance.
 
 > The original portfolio demo with simulated data and AI forecasting lives at [stockvane.streamlit.app](https://stockvane.streamlit.app) ([repo](https://github.com/abubakarkm/stockvane-inventory-system)). This repository is the production version that real shops can use.
 
@@ -18,12 +18,15 @@ Stock control and reordering for independent shops. Stockvane is a web app that 
 | Adjustments | Goods in, damaged, expired, returned to supplier, customer returns and sales, each recorded with a reason |
 | Stock history | Every stock change, with who made it, when and why |
 | Suppliers | Contacts, lead times, linked products and how many are running low |
+| Purchase orders | Suggested order from low stock (one draft per supplier, minus anything already on order), manual orders, mark as sent, email text, CSV and print |
+| Goods in | Receive deliveries four ways: upload the supplier's Excel/CSV note, type quantities, scan items, or read a photo of the paper note with AI. Each line is checked against the order (complete, short, missing, over, not ordered) before stock is added |
+| Supplier claims | Differences become a ready-to-send message to the supplier |
+| Supplier performance | Fill rate, lines delivered in full and on-time rate per supplier, built from real deliveries |
 | Installable | Works in any browser and can be installed to the desktop or home screen |
 
 ## Coming next
 
-- Purchase orders and supplier order emails
-- Goods in against purchase orders (Excel/CSV, scanning, delivery-note photos)
+- Sales import (EPOS CSV) and live connectors for Epos Now and SumUp
 - AI demand forecasting and smart reorder targets
 - Live sales from Epos Now and SumUp
 

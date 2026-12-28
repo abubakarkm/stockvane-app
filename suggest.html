@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Suggested order{% endblock %}
+{% block content %}
+<p class="crumb"><a href="/orders">← Purchase orders</a></p>
+<div class="head"><div><h1>Suggested order</h1><p class="muted">Products below their reorder point. Quantities bring each one back to target stock, minus anything already on order.</p></div></div>
+{% if groups or no_supplier %}
+<form method="post" action="/orders/suggest">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% for g in groups %}
+  <section class="panel">
+    <div class="panel-head"><h2>{{ g.supplier.name }}</h2><span class="muted small">Lead time {{ g.supplier.lead_time_days }} days · {{ g['items']|length }} products</span></div>
+    <table class="tbl"><thead><tr><th></th><th>Product</th><th class="r">Stock</th><th class="r">Min</th><th class="r">Target</th><th class="r">On order</th><th class="r">Order qty</th></tr></thead><tbody>
+    {% for it in g['items'] %}{% set p = it.product %}
+    <tr><td><input type="checkbox" name="inc_{{ p.id }}" value="1" checked class="tick"></td>
+      <td><a href="/products/{{ p.id }}">{{ p.name }}</a></td><td class="r {{ 'neg' if p.stock <= 0 }}">{{ p.stock }}</td>
+      <td class="r muted">{{ p.min_stock }}</td><td class="r muted">{{ p.target_stock }}</td><td class="r muted">{{ it.on_order or '—' }}</td>
+      <td class="r"><input class="count" type="number" min="0" name="qty_{{ p.id }}" value="{{ it.qty }}"></td></tr>
+    {% endfor %}</tbody></table>
+  </section>
+  {% endfor %}
+  {% if no_supplier %}
+  <section class="panel">
+    <div class="panel-head"><h2>No supplier set</h2></div>
+    <p class="muted small">These need ordering but have no supplier. <a href="/suppliers/new">Add a supplier</a> and link it on each product to include them.</p>
+    <ul class="list">{% for it in no_supplier %}<li><a href="/products/{{ it.product.id }}/edit">{{ it.product.name }}</a>: need {{ it.qty }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+  {% if groups %}<div class="sticky-actions"><span class="muted small">One draft order is created per supplier. Nothing is sent yet.</span><button class="btn primary">Create draft orders</button></div>{% endif %}
+</form>
+{% else %}
+<div class="empty"><p>Nothing needs ordering right now. Everything is at or above its reorder point, or already on order. 👍</p></div>
+{% endif %}
+{% endblock %}

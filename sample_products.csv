@@ -1,0 +1,140 @@
+sku,barcode,name,category,supplier,cost_price,sell_price,stock,min_stock,target_stock
+SV001,2000000000015,Elfliq Strawberry Kiwi 20mg,E-liquid,Greenline Wholesale,2.1,5.0,4,2,3
+SV002,2000000000022,Elfliq Strawberry Kiwi 10mg,E-liquid,Greenline Wholesale,2.1,5.0,5,2,3
+SV003,2000000000039,Elfliq Blueberry Sour Raspberry 20mg,E-liquid,Greenline Wholesale,2.1,5.0,1,2,3
+SV004,2000000000046,Elfliq Blueberry Sour Raspberry 10mg,E-liquid,Greenline Wholesale,2.1,5.0,1,2,3
+SV005,2000000000053,Elfliq Pineapple Ice 20mg,E-liquid,Greenline Wholesale,2.1,5.0,0,2,3
+SV006,2000000000060,Elfliq Pineapple Ice 10mg,E-liquid,Greenline Wholesale,2.1,5.0,0,2,3
+SV007,2000000000077,Elfliq Menthol 20mg,E-liquid,Greenline Wholesale,2.1,5.0,5,2,3
+SV008,2000000000084,Elfliq Menthol 10mg,E-liquid,Greenline Wholesale,2.1,5.0,3,2,3
+SV009,2000000000091,Elfliq Watermelon 20mg,E-liquid,Greenline Wholesale,2.1,5.0,0,2,3
+SV010,2000000000107,Elfliq Cherry Cola 20mg,E-liquid,Greenline Wholesale,2.1,5.0,1,2,3
+SV011,2000000000114,Elfliq Grape 20mg,E-liquid,Greenline Wholesale,2.1,5.0,0,2,3
+SV012,2000000000121,Elfliq Kiwi Passion Fruit Guava 20mg,E-liquid,Greenline Wholesale,2.1,5.0,0,2,3
+SV013,2000000000138,Elfliq Mango 20mg,E-liquid,Greenline Wholesale,2.1,5.0,0,2,3
+SV014,2000000000145,Elfliq Blue Razz Lemonade 20mg,E-liquid,Greenline Wholesale,2.1,5.0,2,2,3
+SV015,2000000000152,Elfliq Snoow Tobacco 20mg,E-liquid,Greenline Wholesale,2.1,5.0,2,2,3
+SV016,2000000000169,Elfliq Elfturbo Ice 20mg,E-liquid,Greenline Wholesale,2.1,5.0,9,2,3
+SV017,2000000000176,Elfliq Spearmint 20mg,E-liquid,Greenline Wholesale,2.1,5.0,11,2,3
+SV018,2000000000183,Elfliq Sour Apple 20mg,E-liquid,Greenline Wholesale,2.1,5.0,5,2,3
+SV019,2000000000190,Elfliq Cola 20mg,E-liquid,Greenline Wholesale,2.1,5.0,10,2,3
+SV020,2000000000206,Elfliq Triple Melon 20mg,E-liquid,Greenline Wholesale,2.1,5.0,5,2,3
+SV021,2000000000213,Elfliq Apple Peach 20mg,E-liquid,Greenline Wholesale,2.1,5.0,5,2,3
+SV022,2000000000220,Elfliq Strawberry Raspberry Cherry Ice 20mg,E-liquid,Greenline Wholesale,2.1,5.0,9,2,3
+SV023,2000000000237,Elfliq Pink Grapefruit 20mg,E-liquid,Greenline Wholesale,2.1,5.0,5,2,3
+SV024,2000000000244,Elfliq Banana Ice 20mg,E-liquid,Greenline Wholesale,2.1,5.0,7,2,3
+SV025,2000000000251,Maryliq Peach Strawberry Watermelon Ice 20mg,E-liquid,Northpoint Distribution,2.6,6.0,7,2,3
+SV026,2000000000268,Maryliq Pineapple Mango 20mg,E-liquid,Northpoint Distribution,2.6,6.0,3,2,3
+SV027,2000000000275,Maryliq Peach Ice 20mg,E-liquid,Northpoint Distribution,2.6,6.0,3,2,3
+SV028,2000000000282,Maryliq Triple Berry Ice 20mg,E-liquid,Northpoint Distribution,2.6,6.0,3,2,3
+SV029,2000000000299,Maryliq Blueberry Sour Raspberry 20mg,E-liquid,Northpoint Distribution,2.6,6.0,4,2,3
+SV030,2000000000305,Maryliq Pineapple Ice 20mg,E-liquid,Northpoint Distribution,2.6,6.0,3,2,3
+SV031,2000000000312,Maryliq Menthol 20mg,E-liquid,Northpoint Distribution,2.6,6.0,1,2,3
+SV032,2000000000329,Maryliq Double Apple 20mg,E-liquid,Northpoint Distribution,2.6,6.0,5,2,3
+SV033,2000000000336,Maryliq Watermelon Ice 20mg,E-liquid,Northpoint Distribution,2.6,6.0,4,2,3
+SV034,2000000000343,Maryliq Blackcurrant Apple 20mg,E-liquid,Northpoint Distribution,2.6,6.0,7,2,3
+SV035,2000000000350,Maryliq Strawberry Ice 20mg,E-liquid,Northpoint Distribution,2.6,6.0,1,2,3
+SV036,2000000000367,Maryliq Triple Mango 20mg,E-liquid,Northpoint Distribution,2.6,6.0,4,2,3
+SV037,2000000000374,Maryliq Cherry Ice 20mg,E-liquid,Northpoint Distribution,2.6,6.0,7,2,3
+SV038,2000000000381,Maryliq Triple Melon 20mg,E-liquid,Northpoint Distribution,2.6,6.0,9,2,3
+SV039,2000000000398,Maryliq Lemon Lime 20mg,E-liquid,Northpoint Distribution,2.6,6.0,5,2,3
+SV040,2000000000404,Maryliq Blueberry Watermelon Lemonade 20mg,E-liquid,Northpoint Distribution,2.6,6.0,7,2,3
+SV041,2000000000411,Maryliq Tropical Island 20mg,E-liquid,Northpoint Distribution,2.6,6.0,0,2,3
+SV042,2000000000428,Maryliq Red Cherry 20mg,E-liquid,Northpoint Distribution,2.6,6.0,10,2,3
+SV043,2000000000435,Maryliq Pink Lemonade 20mg,E-liquid,Northpoint Distribution,2.6,6.0,10,2,3
+SV044,2000000000442,Maryliq Citrus Sunrise 20mg,E-liquid,Northpoint Distribution,2.6,6.0,7,2,3
+SV045,2000000000459,Maryliq Lime Rum 20mg,E-liquid,Northpoint Distribution,2.6,6.0,5,2,3
+SV046,2000000000466,Maryliq USA Mix 20mg,E-liquid,Northpoint Distribution,2.6,6.0,0,2,3
+SV047,2000000000473,Maryliq Cherry Lemon Mint 20mg,E-liquid,Northpoint Distribution,2.6,6.0,7,2,3
+SV048,2000000000480,Elux Legend Blueberry Sour Raspberry 20mg,E-liquid,Harbour Vape Supplies,2.0,5.0,1,2,3
+SV049,2000000000497,Elux Legend Pineapple Ice 20mg,E-liquid,Harbour Vape Supplies,2.0,5.0,3,2,3
+SV050,2000000000503,Elux Legend Menthol 20mg,E-liquid,Harbour Vape Supplies,2.0,5.0,2,2,3
+SV051,2000000000510,Elux Legend Mr Blue 20mg,E-liquid,Harbour Vape Supplies,2.0,5.0,8,2,3
+SV052,2000000000527,Elux Legend Tiger Blood 20mg,E-liquid,Harbour Vape Supplies,2.0,5.0,11,2,3
+SV053,2000000000534,Elux Legend Gummy Bear 20mg,E-liquid,Harbour Vape Supplies,2.0,5.0,6,2,3
+SV054,2000000000541,Elux Legend Pink Lemonade 20mg,E-liquid,Harbour Vape Supplies,2.0,5.0,9,2,3
+SV055,2000000000558,Elux Legend Straight Tobacco 20mg,E-liquid,Harbour Vape Supplies,2.0,5.0,6,2,3
+SV056,2000000000565,Elux Legend Red Berry Ice 20mg,E-liquid,Harbour Vape Supplies,2.0,5.0,11,2,3
+SV057,2000000000572,Elux Legend Blue Razz Cherry 20mg,E-liquid,Harbour Vape Supplies,2.0,5.0,10,2,3
+SV058,2000000000589,Elux Legend Fizzy Cherry 20mg,E-liquid,Harbour Vape Supplies,2.0,5.0,7,2,3
+SV059,2000000000596,Elux Legend Fresh Mint 20mg,E-liquid,Harbour Vape Supplies,2.0,5.0,8,2,3
+SV060,2000000000602,Elux Legend Cola 20mg,E-liquid,Harbour Vape Supplies,2.0,5.0,6,2,3
+SV061,2000000000619,Elux Legend Grape 20mg,E-liquid,Harbour Vape Supplies,2.0,5.0,6,2,3
+SV062,2000000000626,Elux Legend Strawberry Kiwi 10mg,E-liquid,Harbour Vape Supplies,2.0,5.0,0,2,3
+SV063,2000000000633,Elux Legend Blackcurrant Lemonade 10mg,E-liquid,Harbour Vape Supplies,2.0,5.0,2,2,3
+SV064,2000000000640,Elux Legend Summer Dream 10mg,E-liquid,Harbour Vape Supplies,2.0,5.0,0,2,3
+SV065,2000000000657,Bar Juice 5000 Pineapple Ice 20mg,E-liquid,Harbour Vape Supplies,2.4,6.0,4,2,3
+SV066,2000000000664,Bar Juice 5000 Watermelon 20mg,E-liquid,Harbour Vape Supplies,2.4,6.0,7,2,3
+SV067,2000000000671,Bar Juice 5000 Blueberry Watermelon 20mg,E-liquid,Harbour Vape Supplies,2.4,6.0,10,2,3
+SV068,2000000000688,Bar Juice 5000 White Peach Razz 20mg,E-liquid,Harbour Vape Supplies,2.4,6.0,9,2,3
+SV069,2000000000695,Bar Juice 5000 Cherry Ice 20mg,E-liquid,Harbour Vape Supplies,2.4,6.0,0,2,3
+SV070,2000000000701,Bar Juice 5000 Triple Mango 20mg,E-liquid,Harbour Vape Supplies,2.4,6.0,11,2,3
+SV071,2000000000718,Bar Juice 5000 Mr Blue 20mg,E-liquid,Harbour Vape Supplies,2.4,6.0,11,2,3
+SV072,2000000000725,Bar Juice 5000 Fresh Mint 20mg,E-liquid,Harbour Vape Supplies,2.4,6.0,9,2,3
+SV073,2000000000732,Bar Juice 5000 Peach Ice 20mg,E-liquid,Harbour Vape Supplies,2.4,6.0,8,2,3
+SV074,2000000000749,Bar Juice 5000 Lemon & Lime 20mg,E-liquid,Harbour Vape Supplies,2.4,6.0,8,2,3
+SV075,2000000000756,Bar Juice 5000 Pear Banana 20mg,E-liquid,Harbour Vape Supplies,2.4,6.0,0,2,3
+SV076,2000000000763,Bar Juice 5000 Orange Zest 20mg,E-liquid,Harbour Vape Supplies,2.4,6.0,3,2,3
+SV077,2000000000770,Lost Mary BM6000 Pineapple Ice Kit,Pod kit,Northpoint Distribution,7.5,16.0,1,2,3
+SV078,2000000000787,Lost Mary BM6000 Double Apple Kit,Pod kit,Northpoint Distribution,7.5,16.0,0,2,3
+SV079,2000000000794,Lost Mary BM6000 Blueberry Sour Raspberry Kit,Pod kit,Northpoint Distribution,7.5,16.0,2,2,3
+SV080,2000000000800,Lost Mary BM6000 Menthol Kit,Pod kit,Northpoint Distribution,7.5,16.0,4,2,3
+SV081,2000000000817,Lost Mary BM6000 Triple Mango Kit,Pod kit,Northpoint Distribution,7.5,16.0,1,2,3
+SV082,2000000000824,Lost Mary BM6000 Pink Lemonade Kit,Pod kit,Northpoint Distribution,7.5,16.0,5,2,3
+SV083,2000000000831,Lost Mary BM6000 Strawberry Ice Kit,Pod kit,Northpoint Distribution,7.5,16.0,3,2,3
+SV084,2000000000848,Lost Mary BM6000 Cherry Cola Kit,Pod kit,Northpoint Distribution,7.5,16.0,4,2,3
+SV085,2000000000855,Lost Mary BM6000 Watermelon Ice Kit,Pod kit,Northpoint Distribution,7.5,16.0,1,2,3
+SV086,2000000000862,Lost Mary BM6000 Blue Razz Lemonade Kit,Pod kit,Northpoint Distribution,7.5,16.0,7,2,3
+SV087,2000000000879,Lost Mary BM6000 Juicy Peach Kit,Pod kit,Northpoint Distribution,7.5,16.0,3,2,3
+SV088,2000000000886,Lost Mary BM6000 Strawberry Kiwi Kit,Pod kit,Northpoint Distribution,7.5,16.0,1,2,3
+SV089,2000000000893,Lost Mary BM6000 Triple Melon Kit,Pod kit,Northpoint Distribution,7.5,16.0,3,2,3
+SV090,2000000000909,Lost Mary BM6000 Banana Ice Kit,Pod kit,Northpoint Distribution,7.5,16.0,2,2,3
+SV091,2000000000916,Lost Mary BM6000 Lemon Lime Kit,Pod kit,Northpoint Distribution,7.5,16.0,3,2,3
+SV092,2000000000923,Lost Mary BM6000 Kiwi Passion Fruit Guava Kit,Pod kit,Northpoint Distribution,7.5,16.0,4,2,3
+SV093,2000000000930,Lost Mary BM6000 Fizzy Cherry Kit,Pod kit,Northpoint Distribution,7.5,16.0,0,2,3
+SV094,2000000000947,Lost Mary BM6000 Cola Kit,Pod kit,Northpoint Distribution,7.5,16.0,3,2,3
+SV095,2000000000954,Lost Mary BM6000 Blueberry Kit,Pod kit,Northpoint Distribution,7.5,16.0,1,2,3
+SV096,2000000000961,Lost Mary BM6000 Grape Kit,Pod kit,Northpoint Distribution,7.5,16.0,3,2,3
+SV097,2000000000978,Lost Mary BM6000 Strawberry Raspberry Cherry Ice Kit,Pod kit,Northpoint Distribution,7.5,16.0,2,2,3
+SV098,2000000000985,Lost Mary BM6000 Miami Mint Kit,Pod kit,Northpoint Distribution,7.5,16.0,6,2,3
+SV099,2000000000992,Lost Mary BM6000 Summer Grape Kit,Pod kit,Northpoint Distribution,7.5,16.0,11,2,3
+SV100,2000000001005,Lost Mary BM6000 Berry Apple Peach Kit,Pod kit,Northpoint Distribution,7.5,16.0,10,2,3
+SV101,2000000001012,Lost Mary BM6000 Blackberry Ice Kit,Pod kit,Northpoint Distribution,7.5,16.0,11,2,3
+SV102,2000000001029,Lost Mary BM6000 Raspberry Peach Kit,Pod kit,Northpoint Distribution,7.5,16.0,11,2,3
+SV103,2000000001036,Lost Mary BM6000 Triple Berry Kit,Pod kit,Northpoint Distribution,7.5,16.0,11,2,3
+SV104,2000000001043,Lost Mary BM6000 Fruit Punch Kit,Pod kit,Northpoint Distribution,7.5,16.0,5,2,3
+SV105,2000000001050,Lost Mary BM6000 Strawberry Watermelon Kit,Pod kit,Northpoint Distribution,7.5,16.0,3,2,3
+SV106,2000000001067,Lost Mary BM6000 Refill Pineapple Ice Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,7,2,3
+SV107,2000000001074,Lost Mary BM6000 Refill Double Apple Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,0,2,3
+SV108,2000000001081,Lost Mary BM6000 Refill Blueberry Sour Raspberry Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,3,2,3
+SV109,2000000001098,Lost Mary BM6000 Refill Menthol Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,3,2,3
+SV110,2000000001104,Lost Mary BM6000 Refill Triple Mango Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,4,2,3
+SV111,2000000001111,Lost Mary BM6000 Refill Pink Lemonade Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,4,2,3
+SV112,2000000001128,Lost Mary BM6000 Refill Strawberry Ice Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,4,2,3
+SV113,2000000001135,Lost Mary BM6000 Refill Watermelon Ice Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,1,2,3
+SV114,2000000001142,Lost Mary BM6000 Refill Strawberry Raspberry Cherry Ice Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,3,2,3
+SV115,2000000001159,Lost Mary BM6000 Refill Strawberry Kiwi Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,7,2,3
+SV116,2000000001166,Lost Mary BM6000 Refill Banana Ice Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,0,2,3
+SV117,2000000001173,Lost Mary BM6000 Refill Cherry Cola Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,4,2,3
+SV118,2000000001180,Lost Mary BM6000 Refill Grape Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,1,2,3
+SV119,2000000001197,Lost Mary BM6000 Refill Blueberry Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,1,2,3
+SV120,2000000001203,Lost Mary BM6000 Refill Strawberry Raspberry Blackberry Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,11,2,3
+SV121,2000000001210,Lost Mary BM6000 Refill Raspberry Peach Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,6,2,3
+SV122,2000000001227,Lost Mary BM6000 Refill Berry Apple Peach Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,6,2,3
+SV123,2000000001234,Lost Mary BM6000 Refill Triple Berry Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,10,2,3
+SV124,2000000001241,Lost Mary BM6000 Refill Cherry Ice Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,11,2,3
+SV125,2000000001258,Lost Mary BM6000 Refill Red Apple Ice Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,10,2,3
+SV126,2000000001265,Lost Mary BM6000 Refill Strawberry Watermelon Pack,Prefilled pods,Northpoint Distribution,5.0,12.0,5,2,3
+SV127,2000000001272,Vaporesso XROS 5 Mini Kit,Pod kit,Atlantic Device Distributors,13.07,28.0,1,2,3
+SV128,2000000001289,Vaporesso XROS 4 Mini Kit,Pod kit,Atlantic Device Distributors,11.67,25.0,2,2,3
+SV129,2000000001296,Vaporesso XROS 6 Mini Kit,Pod kit,Atlantic Device Distributors,14.93,32.0,0,2,3
+SV130,2000000001302,Vaporesso XROS 5 Kit,Pod kit,Atlantic Device Distributors,16.33,35.0,8,2,3
+SV131,2000000001319,Vaporesso XROS 6 Kit,Pod kit,Atlantic Device Distributors,18.67,40.0,6,2,3
+SV132,2000000001326,Vaporesso XROS 4 Kit,Pod kit,Atlantic Device Distributors,14.0,30.0,9,2,3
+SV133,2000000001333,Vaporesso XROS Mini Retro Kit,Pod kit,Atlantic Device Distributors,14.0,30.0,10,2,3
+SV134,2000000001340,Vaporesso XROS 3 Mini Kit,Pod kit,Atlantic Device Distributors,9.33,20.0,2,2,3
+SV135,2000000001357,Vaporesso XROS 3 Kit,Pod kit,Atlantic Device Distributors,11.67,25.0,0,2,3
+SV136,2000000001364,Vaporesso XROS Pods 4pk 0.6ohm,Pods & coils,Atlantic Device Distributors,4.5,10.0,1,2,3
+SV137,2000000001371,Vaporesso XROS Pods 4pk 0.8ohm,Pods & coils,Atlantic Device Distributors,4.5,10.0,2,2,3
+SV138,2000000001388,Vaporesso XROS Pods 4pk 1.0ohm,Pods & coils,Atlantic Device Distributors,4.5,10.0,11,2,3
+SV139,2000000001395,Vaporesso XROS Pods 4pk 1.2ohm,Pods & coils,Atlantic Device Distributors,4.5,10.0,0,2,3

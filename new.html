@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}New order{% endblock %}
+{% block content %}
+<p class="crumb"><a href="/orders">← Purchase orders</a></p>
+<div class="head"><h1>New purchase order</h1></div>
+<form method="get" action="/orders/new" class="panel form">
+  <label>Supplier
+    <select name="supplier_id" onchange="this.form.submit()">
+      <option value="">— Choose a supplier —</option>
+      {% for s in suppliers %}<option value="{{ s.id }}" {{ 'selected' if sup and sup.id==s.id }}>{{ s.name }}</option>{% endfor %}
+    </select>
+  </label>
+  {% if not suppliers %}<small><a href="/suppliers/new">Add a supplier</a> first.</small>{% endif %}
+  <noscript><button class="btn">Show products</button></noscript>
+</form>
+{% if sup %}
+<form method="post" action="/orders/new">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="supplier_id" value="{{ sup.id }}">
+  {% if rows %}
+  <div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th>Product</th><th class="r">Stock</th><th class="r">Min</th><th class="r">Target</th><th class="r">On order</th><th class="r">Order qty</th></tr></thead><tbody>
+  {% for r in rows %}{% set p = r.product %}
+  <tr><td>{{ p.name }}{% if r.suggest %} <span class="badge low">Suggested</span>{% endif %}</td><td class="r">{{ p.stock }}</td><td class="r muted">{{ p.min_stock }}</td>
+    <td class="r muted">{{ p.target_stock }}</td><td class="r muted">{{ r.on_order or '—' }}</td>
+    <td class="r"><input class="count" type="number" min="0" name="qty_{{ p.id }}" value="{{ r.suggest or '' }}"></td></tr>
+  {% endfor %}</tbody></table></div>
+  <label style="margin-top:14px">Notes for this order <span class="opt">(optional)</span><textarea name="notes" rows="2" maxlength="2000"></textarea></label>
+  <div class="sticky-actions"><button class="btn primary">Create draft order</button></div>
+  {% else %}<div class="empty"><p>No products are linked to {{ sup.name }} yet. Link products to this supplier from each product's Edit page.</p></div>{% endif %}
+</form>
+{% endif %}
+{% endblock %}
