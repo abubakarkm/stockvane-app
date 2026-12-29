@@ -265,3 +265,8 @@ def sales_csv(lines: list[SaleLine]) -> str:
                     l.product.name if l.product else l.name, l.product.barcode if l.product else l.external_key,
                     "yes" if l.product_id else "no", l.qty, l.amount])
     return buf.getvalue()
+
+
+def _aware_dt(d: datetime) -> datetime:
+    """SQLite gives naive datetimes; treat them as UTC so comparisons work everywhere."""
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)

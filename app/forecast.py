@@ -168,11 +168,20 @@ def _mae(pred: dict, actual: dict) -> float:
 
 # ------------------------------------------------------------------ main entry
 
+_BACKTEST_CACHE: dict = {}
+
+
 def forecast(db: Session, shop_id: str) -> ForecastResult:
     products = {p.id: p for p in shop_products(db, shop_id)}
     raw, n_weeks, labels = weekly_sales(db, shop_id)
     series = {pid: [float(x) for x in raw.get(pid, [0] * n_weeks)] for pid in products} if n_weeks else {}
-    accuracy = _backtest(series, products, n_weeks)
+    key = (shop_id, n_weeks, len(series), round(sum(sum(v) for v in series.values()), 2))
+    accuracy = _BACKTEST_CACHE.get(key)
+    if accuracy is None:  # the back-test is the slow part; it only changes when sales history changes
+        accuracy = _backtest(series, products, n_weeks)
+        if len(_BACKTEST_CACHE) > 200:
+            _BACKTEST_CACHE.clear()
+        _BACKTEST_CACHE[key] = accuracy
     method = "smoothing"
     if "ml" in accuracy and accuracy["ml"] <= accuracy["smoothing"]:
         method = "ml"

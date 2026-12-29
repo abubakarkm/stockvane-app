@@ -71,8 +71,8 @@ def find_by_code(db: Session, shop_id: str, code: str) -> Product | None:
     return db.scalars(stmt).first()
 
 
-def summary(db: Session, shop_id: str) -> dict:
-    prods = shop_products(db, shop_id)
+def summary(db: Session, shop_id: str, prods: list | None = None) -> dict:
+    prods = shop_products(db, shop_id) if prods is None else prods
     return {
         "products": len(prods),
         "out": sum(p.status == "out" for p in prods),

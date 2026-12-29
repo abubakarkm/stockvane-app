@@ -32,7 +32,9 @@ def sales_page(request: Request, background: BackgroundTasks, period: str = "7d"
     sales = {l.sale_id: l.sale for l in lines}
     top: dict = defaultdict(lambda: {"qty": 0, "amount": Decimal("0"), "product": None, "name": ""})
     by_day: dict = defaultdict(int)
+    items_per_sale: dict = defaultdict(int)
     for l in lines:
+        items_per_sale[l.sale_id] += l.qty
         key = l.product_id or f"x{l.external_key}"
         t = top[key]
         t["qty"] += l.qty
@@ -50,7 +52,7 @@ def sales_page(request: Request, background: BackgroundTasks, period: str = "7d"
                   q=q, sources=SALE_SOURCES, n_sales=len(sales), units=sum(l.qty for l in lines),
                   revenue=sum((l.amount or 0 for l in lines), Decimal("0")), top=top_rows,
                   recent=sorted(sales.values(), key=lambda s: s.sold_at, reverse=True)[:25], days=days, peak=peak,
-                  unmatched=len(unmatched), export_url="/sales/export.csv?" + urlencode(params), filtered=bool(source or q))
+                  items_per_sale=items_per_sale, unmatched=len(unmatched), export_url="/sales/export.csv?" + urlencode(params), filtered=bool(source or q))
 
 
 @router.get("/sales/export.csv")

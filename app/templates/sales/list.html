@@ -32,7 +32,7 @@
   </section>
   <section class="panel"><div class="panel-head"><h2>Recent sales</h2></div>
     {% if recent %}<table class="tbl"><thead><tr><th>When</th><th>Source</th><th class="r">Items</th><th class="r">Total</th></tr></thead><tbody>
-    {% for s in recent %}<tr><td class="muted nowrap">{{ s.sold_at.strftime('%d %b, %H:%M') }}</td><td>{{ s.source_label }}</td><td class="r">{{ s.lines|sum(attribute='qty') }}</td><td class="r">{{ s.total|euro }}</td></tr>{% endfor %}
+    {% for s in recent %}<tr><td class="muted nowrap">{{ s.sold_at.strftime('%d %b, %H:%M') }}</td><td>{{ s.source_label }}</td><td class="r">{{ items_per_sale[s.id] }}</td><td class="r">{{ s.total|euro }}</td></tr>{% endfor %}
     </tbody></table>{% else %}<p class="muted">Nothing yet. <a href="/connections">Connect your till</a> or <a href="/sales/import">import a sales report</a>.</p>{% endif %}
   </section>
 </div>

@@ -1,4 +1,6 @@
+import logging
 import secrets
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -25,6 +27,17 @@ app = FastAPI(title="Stockvane", lifespan=lifespan, docs_url=None, redoc_url=Non
 app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")), name="static")
 for r in (auth, dashboard, forecast, goods_in, orders, products, sales, stock, suppliers):
     app.include_router(r.router)
+
+
+@app.middleware("http")
+async def timing(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    ms = (time.perf_counter() - start) * 1000
+    response.headers["Server-Timing"] = f"app;dur={ms:.0f}"
+    if ms > 1000 and not request.url.path.startswith("/static"):
+        logging.getLogger("stockvane").warning("slow %s %s %.0fms", request.method, request.url.path, ms)
+    return response
 
 
 @app.middleware("http")

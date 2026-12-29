@@ -35,7 +35,7 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(20), default="owner")
     password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)  # local dev login only
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
-    shop: Mapped[Shop | None] = relationship()
+    shop: Mapped[Shop | None] = relationship(lazy="selectin")
 
 
 class Supplier(Base):
@@ -71,7 +71,7 @@ class Product(Base):
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
-    supplier: Mapped[Supplier | None] = relationship()
+    supplier: Mapped[Supplier | None] = relationship()  # few suppliers: identity map makes this cheap
 
     @property
     def status(self) -> str:
@@ -116,7 +116,7 @@ class StockMovement(Base):
     note: Mapped[str] = mapped_column(String(255), default="")
     user_email: Mapped[str] = mapped_column(String(255), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
-    product: Mapped[Product] = relationship()
+    product: Mapped[Product] = relationship(lazy="selectin")
 
     @property
     def type_label(self) -> str:
@@ -146,9 +146,9 @@ class PurchaseOrder(Base):
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     expected_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     received_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    supplier: Mapped[Supplier] = relationship()
+    supplier: Mapped[Supplier] = relationship(lazy="selectin")
     lines: Mapped[list["PurchaseOrderLine"]] = relationship(back_populates="po", cascade="all, delete-orphan",
-                                                            order_by="PurchaseOrderLine.id")
+                                                            order_by="PurchaseOrderLine.id", lazy="selectin")
 
     @property
     def status_label(self) -> str:
@@ -180,7 +180,7 @@ class PurchaseOrderLine(Base):
     qty_received: Mapped[int] = mapped_column(Integer, default=0)
     unit_cost: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0"))
     po: Mapped[PurchaseOrder] = relationship(back_populates="lines")
-    product: Mapped[Product] = relationship()
+    product: Mapped[Product] = relationship(lazy="selectin")
 
     @property
     def outstanding(self) -> int:
@@ -207,9 +207,9 @@ class GoodsReceipt(Base):
     on_time: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
     po: Mapped[PurchaseOrder | None] = relationship()
-    supplier: Mapped[Supplier | None] = relationship()
+    supplier: Mapped[Supplier | None] = relationship(lazy="selectin")
     lines: Mapped[list["GoodsReceiptLine"]] = relationship(back_populates="receipt", cascade="all, delete-orphan",
-                                                           order_by="GoodsReceiptLine.id")
+                                                           order_by="GoodsReceiptLine.id", lazy="selectin")
 
     @property
     def method_label(self) -> str:
@@ -237,7 +237,7 @@ class GoodsReceiptLine(Base):
     qty_received: Mapped[int] = mapped_column(Integer, default=0)
     outcome: Mapped[str] = mapped_column(String(20), default="complete")
     receipt: Mapped[GoodsReceipt] = relationship(back_populates="lines")
-    product: Mapped[Product] = relationship()
+    product: Mapped[Product] = relationship(lazy="selectin")
 
     @property
     def outcome_label(self) -> str:
@@ -257,7 +257,7 @@ class Sale(Base):
     sold_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
     total: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal("0"))
     imported_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
-    lines: Mapped[list["SaleLine"]] = relationship(back_populates="sale", cascade="all, delete-orphan")
+    lines: Mapped[list["SaleLine"]] = relationship(back_populates="sale", cascade="all, delete-orphan", lazy="selectin")
 
     @property
     def source_label(self) -> str:
@@ -274,8 +274,8 @@ class SaleLine(Base):
     name: Mapped[str] = mapped_column(String(250), default="")
     qty: Mapped[int] = mapped_column(Integer, default=0)
     amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=Decimal("0"))
-    sale: Mapped[Sale] = relationship(back_populates="lines")
-    product: Mapped[Product | None] = relationship()
+    sale: Mapped[Sale] = relationship(back_populates="lines", lazy="selectin")
+    product: Mapped[Product | None] = relationship(lazy="selectin")
 
 
 class ProductLink(Base):
@@ -287,7 +287,7 @@ class ProductLink(Base):
     source: Mapped[str] = mapped_column(String(20))
     external_key: Mapped[str] = mapped_column(String(250))
     product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id"), nullable=True)  # None = ignore
-    product: Mapped[Product | None] = relationship()
+    product: Mapped[Product | None] = relationship(lazy="selectin")
 
 
 class Connection(Base):

@@ -22,7 +22,7 @@ def home(request: Request):
 def dashboard(request: Request, background: BackgroundTasks, user: User = Depends(shop_user),
               db: Session = Depends(get_db)):
     prods = shop_products(db, user.shop_id)
-    s = summary(db, user.shop_id)
+    s = summary(db, user.shop_id, prods)
     out = [p for p in prods if p.status == "out"]
     low = sorted([p for p in prods if p.status == "low"], key=lambda p: p.stock - p.min_stock)
     recent = list(db.scalars(select(StockMovement).where(StockMovement.shop_id == user.shop_id)
@@ -37,8 +37,9 @@ def dashboard(request: Request, background: BackgroundTasks, user: User = Depend
     n_suggest = len(osvc.suggestions(db, user.shop_id))
     from .. import connectors as cx
     from .. import sales as ssvc
-    today_lines = ssvc.sales_lines(db, user.shop_id, "today")
     week_lines = ssvc.sales_lines(db, user.shop_id, "7d")
+    start_today = ssvc.period_start("today")
+    today_lines = [l for l in week_lines if ssvc._aware_dt(l.sale.sold_at) >= start_today]
     background.add_task(cx.sync_in_background, user.shop_id)
     from ..models import Connection
     conns = db.scalars(select(Connection).where(Connection.shop_id == user.shop_id, Connection.active.is_(True))).all()
@@ -79,3 +80,19 @@ def service_worker():
 @router.get("/healthz")
 def health():
     return Response("ok", media_type="text/plain")
+
+
+@router.get("/healthz/db")
+def health_db():
+    """Speed check: database round trips from the server (no secrets shown)."""
+    import time
+    from sqlalchemy import text
+    from ..db import engine
+    times = []
+    with engine.connect() as conn:
+        for _ in range(5):
+            t = time.perf_counter()
+            conn.execute(text("select 1"))
+            times.append(round((time.perf_counter() - t) * 1000, 1))
+    host = engine.url.host or "sqlite"
+    return {"db_host": host, "query_ms": times, "average_ms": round(sum(times) / len(times), 1)}
