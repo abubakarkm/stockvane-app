@@ -119,7 +119,9 @@ def shop_user(user: User = Depends(current_user)) -> User:
 
 
 def render(request: Request, template: str, user: User | None = None, status_code: int = 200, **ctx):
-    msg = read_flash(request)
+    # A page loaded in the background (hover prerender) must not use up a one-time message.
+    speculative = "prefetch" in request.headers.get("sec-purpose", "") or "prerender" in request.headers.get("sec-purpose", "")
+    msg = None if speculative else read_flash(request)
     ctx.update(request=request, user=user, csrf=csrf_token(request), nav=ctx.get("nav", ""),
                auth_mode=settings.auth_mode, flash_msg=msg, today=date.today())
     response = templates.TemplateResponse(request, template, ctx, status_code=status_code)

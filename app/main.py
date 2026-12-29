@@ -6,6 +6,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -25,6 +26,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Stockvane", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")), name="static")
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 for r in (auth, dashboard, forecast, goods_in, orders, products, sales, stock, suppliers):
     app.include_router(r.router)
 
@@ -35,6 +37,8 @@ async def timing(request: Request, call_next):
     response = await call_next(request)
     ms = (time.perf_counter() - start) * 1000
     response.headers["Server-Timing"] = f"app;dur={ms:.0f}"
+    if request.url.path.startswith("/static/") and request.url.query.startswith("v="):
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     if ms > 1000 and not request.url.path.startswith("/static"):
         logging.getLogger("stockvane").warning("slow %s %s %.0fms", request.method, request.url.path, ms)
     return response

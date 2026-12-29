@@ -175,3 +175,8 @@ h1 .badge{vertical-align:middle;font-size:.8rem;margin-left:6px}
 tr.sel td{background:var(--brand-soft)}
 .tbl td a{white-space:normal}
 .tbl-wrap .tbl td:nth-child(2){min-width:220px}
+/* instant feedback while the next page loads */
+#loadbar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--brand-2);z-index:9999;opacity:0;transition:width 8s cubic-bezier(.1,.7,.2,1),opacity .2s}
+#loadbar.go{width:85%;opacity:1}
+body.loading main{opacity:.65;transition:opacity .15s .1s}
+@view-transition{navigation:auto}

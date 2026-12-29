@@ -137,3 +137,21 @@
     draw();
   });
 })();
+
+// Instant feedback: show a loading bar and highlight the menu item as soon as something is clicked.
+(function () {
+  const bar = document.getElementById('loadbar');
+  function start() { if (bar) { bar.classList.add('go'); } document.body.classList.add('loading'); }
+  function stop() { if (bar) { bar.classList.remove('go'); } document.body.classList.remove('loading'); }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.hasAttribute('download')) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || url.pathname.endsWith('.csv') || url.hash && url.pathname === location.pathname) return;
+    document.querySelectorAll('.sidebar nav a.on').forEach(x => x.classList.remove('on'));
+    if (a.closest('.sidebar nav')) a.classList.add('on');
+    start();
+  });
+  document.addEventListener('submit', e => { if (!e.defaultPrevented && !(e.target.action || '').includes('.csv')) start(); });
+  window.addEventListener('pageshow', stop);
+})();
